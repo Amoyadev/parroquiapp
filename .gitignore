@@ -1,0 +1,12 @@
+.env
+data/
+media/
+*.sql
+*.dump
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+staticfiles/
+.venv/
