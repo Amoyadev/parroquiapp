@@ -7,7 +7,7 @@ import secrets
 
 from django.templatetags.static import static
 
-# Los números 2 y 8 se retiraron: es la misma pintura que el retrato principal (el 8, a pedido del titular).
+# Los números 2 y 8 se retiraron (el 2 repetía el retrato principal; el 8, a pedido del titular).
 ARCHIVOS = tuple(f"img/parroquia/retratos/retrato-{n}.webp" for n in (1, 3, 4, 5, 6, 7))
 CANTIDAD_VISIBLE = 2
 SEGUNDOS_ENTRE_CAMBIOS = 180  # cada 3 minutos

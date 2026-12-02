@@ -12,7 +12,14 @@ from django.db.models.functions import Greatest
 from apps.core.rut import normalizar_rut, validar_rut
 from apps.core.texto import normalizar_nombre
 
-from .models import Participante, Partida, PartidaBautismo, PartidaConfirmacion, PartidaMatrimonio, TipoSacramento
+from .models import (
+    Participante,
+    Partida,
+    PartidaBautismo,
+    PartidaConfirmacion,
+    PartidaMatrimonio,
+    TipoSacramento,
+)
 
 MODELO_POR_TIPO = {
     TipoSacramento.BAUTISMO: PartidaBautismo,
@@ -138,7 +145,11 @@ def buscar(
         )
 
     for texto, roles, aplica in (
-        (padrino, (Participante.Rol.PADRINO, Participante.Rol.MADRINA), TipoSacramento.CONFIRMACION),
+        (
+            padrino,
+            (Participante.Rol.PADRINO, Participante.Rol.MADRINA),
+            TipoSacramento.CONFIRMACION,
+        ),
         (testigo, (Participante.Rol.TESTIGO,), TipoSacramento.MATRIMONIO),
     ):
         if texto and tipo == aplica:

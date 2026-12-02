@@ -1,5 +1,3 @@
-from datetime import date
-
 from django import forms
 
 from apps.core.texto import limpiar_texto
@@ -75,15 +73,11 @@ class BusquedaForm(forms.Form):
     fecha_desde = forms.DateField(
         label="Desde (fecha)",
         required=False,
-        min_value=date(1500, 1, 1),
-        max_value=date(2100, 12, 31),
         widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
     fecha_hasta = forms.DateField(
         label="Hasta (fecha)",
         required=False,
-        min_value=date(1500, 1, 1),
-        max_value=date(2100, 12, 31),
         widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
 

@@ -259,7 +259,10 @@ def test_htmx_devuelve_solo_el_panel_con_la_tabla(cliente, parroquia):
 def test_filtra_confirmacion_por_padrino_y_matrimonio_por_testigo(cliente, parroquia):
     libro_c = LibroFactory(parroquia=parroquia, tipo_sacramento="CONFIRMACION")
     c1 = PartidaConfirmacion.objects.create(
-        libro=libro_c, numero_partida=1, fecha_sacramento=date(1975, 5, 20), persona=PersonaFactory()
+        libro=libro_c,
+        numero_partida=1,
+        fecha_sacramento=date(1975, 5, 20),
+        persona=PersonaFactory(),
     )
     c2 = PartidaConfirmacion.objects.create(
         libro=libro_c, numero_partida=2, fecha_sacramento=date(1975, 5, 20),
