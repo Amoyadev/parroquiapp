@@ -1,5 +1,8 @@
 # Parroquiapp — Especificaciones Técnicas (Fase 0)
 
+> **Estado 02-12-2026:** Sprints 0 a 4 implementados (194 pruebas en verde). Pendiente: QA manual y
+> escaneo ZAP ([`QA.md`](QA.md)). Despliegue: [`DESPLIEGUE.md`](DESPLIEGUE.md).
+
 > Documento de ejecución. Las decisiones de arquitectura ya están tomadas en
 > [`planProyecto.md`](planProyecto.md); aquí se define **qué construir y cómo**, sprint por sprint.
 > Quien implemente no debe cambiar el stack, el modelo de datos ni los controles de seguridad

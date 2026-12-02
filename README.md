@@ -87,6 +87,16 @@ docker run --rm -v "$PWD":/w -w /w python:3.13-slim sh -c \
 certificados) · `templates/` · `static/` (Bootstrap 5.3, Bootstrap Icons, HTMX 2 locales) ·
 `nginx/` · `tests/` · `docs/`.
 
+## Publicar en una URL (gratis, para demo y QA)
+
+```bash
+scripts/publicar_demo.sh rapido    # levanta en modo producción y entrega https://xxxx.trycloudflare.com
+scripts/publicar_demo.sh detener   # baja el túnel público
+```
+
+Guía completa, opciones gratuitas y limitaciones en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md);
+plan de pruebas en [`docs/QA.md`](docs/QA.md).
+
 ## Producción
 
 `config.settings.prod` incluye toda la configuración de la spec §5.1 (HTTPS, HSTS, cookies seguras,

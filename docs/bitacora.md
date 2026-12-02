@@ -78,3 +78,50 @@ validez canónica de firma electrónica, acceso a ClaveÚnica).
   del dueño en el despliegue real.
 - `django-otp` instalado pero sin exigir 2FA (Fase 1); `debe_cambiar_clave` aún sin flujo de cambio de clave.
 - Las partidas importadas deben revisarse por el párroco antes de pasar a `VALIDADA`.
+
+---
+
+## 02-12-2026 (tarde) — Identidad visual, Sprints 3 y 4, despliegue y QA
+
+**Qué se hizo**
+- **Identidad visual:** login dividido con la fachada de la parroquia, pintura del santo en el home, detalle en
+  páginas serenas, cruz en SVG (el carácter Unicode se veía como emoji en algunos sistemas), filete dorado
+  `#b08d57` como único acento adicional al burdeos. Imágenes optimizadas a WebP (19–84 KB).
+- **Sprint 3:** buscador por sacramento (`apps/sacramentos/busqueda.py`), ficha, límite de 30 búsquedas por
+  minuto por usuario, auditoría de `BUSQUEDA`, `VER_FICHA` y `ACCESO_DENEGADO`.
+- **Sprint 4:** app `certificados` (emisión con folio `COD-AAAA-NNNNNN`, copia inmutable del contenido,
+  hash SHA-256), hoja A4 con marca de agua de demostración, páginas 400/403/404/500 propias, matriz rol × URL.
+- **Despliegue:** `docker-compose.prod.yml`, `nginx/cloudflare.conf`, `scripts/publicar_demo.sh` y
+  `scripts/generar_env_prod.sh`. Verificado localmente en modo producción (ver `DESPLIEGUE.md`).
+- **Documentación:** `DESPLIEGUE.md` y `QA.md` nuevos.
+
+**Decisiones**
+1. **Las respuestas de error se devuelven, no se lanzan** (`apps/core/respuestas.py`). Con
+   `ATOMIC_REQUESTS=True`, lanzar `Http404`/`PermissionDenied` revierte la transacción y el evento de
+   auditoría de la denegación se perdería. Hay una prueba que lo cubre.
+2. **Denegación = 404** para fichas y certificados ajenos (no 403), para no confirmar que existen; para
+   vistas sin permiso de rol sí es 403.
+3. **El límite de búsquedas se calcula sobre la propia auditoría** (consulta a BD): consistente entre los
+   3 workers de gunicorn sin agregar infraestructura (Redis). Revisable en Fase 1.
+4. **Búsqueda por nombre:** cada palabra debe coincidir exacta (contenido) o aproximada (trigramas por
+   palabra, desde 4 letras). La primera versión comparaba contra el nombre completo y no toleraba
+   errores de tipeo en un apellido de un nombre largo.
+5. **Motivo de emisión: lista cerrada**, sin texto libre, para no guardar datos personales en la emisión.
+6. **Lo emitido no cambia aunque la partida se corrija:** el certificado se arma desde la copia guardada.
+7. **Imágenes:** el titular indicó que las obtuvo de la web. Reemplazar por fotos propias de la parroquia
+   (o con permiso) antes de presentar como producto; el repositorio es público por ahora.
+8. **Público y gratuito:** túnel rápido de Cloudflare para demo/QA; no se recomienda ningún hosting gratuito
+   permanente (ver `DESPLIEGUE.md` §3).
+
+**Verificado**
+- 194 pruebas en verde, `ruff`, `bandit` y `pip-audit` limpios, `check --deploy` sin observaciones.
+- Producción en local: `DEBUG` apagado, redirección a HTTPS sin la cabecera de proxy, HSTS/CSP/`X-Frame-Options`/
+  cookies `Secure`, login, búsqueda, emisión, 404 propio, anónimo redirigido al login.
+
+**No verificado / pendiente**
+- **No se levantó el túnel público** (no se creó ninguna URL en internet).
+- Escaneo OWASP ZAP baseline; impresión real en Chrome/Firefox (A4/Carta); capturas visuales de ficha y
+  certificado se tomaron con `file://`, por lo que los íconos de Bootstrap no aparecen en ellas (las fuentes se
+  sirven bien por HTTP).
+- `nginx/prod.conf` (TLS propio) y el `REVOKE` con rol distinto del dueño siguen sin probar.
+- 2FA y flujo de cambio de contraseña (Fase 1). Ver deuda técnica en `QA.md` §4.

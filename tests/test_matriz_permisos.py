@@ -61,3 +61,14 @@ def test_navbar_de_sacramentos_solo_para_quien_puede_verlos(client, escenario):
     client.force_login(usuario_con_rol("Administrador del sistema", parroquia))
     html = client.get(reverse("inicio")).content.decode()
     assert "Bautizos" not in html
+
+
+@pytest.mark.parametrize(
+    "rol,ve_boton",
+    [("Párroco", True), ("Secretaría", True), ("Digitador", False)],
+)
+def test_boton_emitir_solo_para_quien_puede_emitir(client, escenario, rol, ve_boton):
+    parroquia, partida, _ = escenario
+    client.force_login(usuario_con_rol(rol, parroquia))
+    html = client.get(reverse("ficha", args=[partida.pk])).content.decode()
+    assert ("Emitir certificado" in html) is ve_boton

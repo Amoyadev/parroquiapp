@@ -282,25 +282,25 @@ Matriz completa de controles en [`ESPECIFICACIONES_TECNICAS.md` §5](ESPECIFICAC
 > Cada sprint cierra con un objetivo **demostrable**. El detalle técnico de cada uno está en
 > [`ESPECIFICACIONES_TECNICAS.md` §8](ESPECIFICACIONES_TECNICAS.md#8-plan-de-ejecución-por-sprints).
 
-### ⏳ Fase 0 — Demostración
+### ✅ Fase 0 — Demostración *(construida 02-12-2026; pendiente QA manual y ZAP — ver [`QA.md`](QA.md))*
 
-#### Sprint 0 — Base técnica
+#### ✅ Sprint 0 — Base técnica
 - Scaffold Django + PostgreSQL + Nginx + Docker Compose, settings separados (base/dev/prod).
 - Seguridad base configurada (cabeceras, cookies, Argon2, CSP) desde el primer commit.
 - Health check.
 
-#### Sprint 1 — Identidad y acceso
+#### ✅ Sprint 1 — Identidad y acceso
 - Login "Parroquia San Alberto de Sicilia", logout, expiración por inactividad, bloqueo por intentos.
 - Roles y alcance por parroquia. Bitácora de auditoría.
 
-#### Sprint 2 — Modelo sacramental y datos de muestra
+#### ✅ Sprint 2 — Modelo sacramental y datos de muestra
 - Modelos: Diócesis, Parroquia, Libro, Persona, Partida (3 tipos), Participante, Nota marginal.
 - Comando `seed_demo` con datos sintéticos verosímiles.
 
-#### Sprint 3 — Home, búsqueda y ficha
+#### ✅ Sprint 3 — Home, búsqueda y ficha
 - Navbar vertical, buscador por sacramento (nombre aproximado, RUT, fecha), ficha de partida.
 
-#### Sprint 4 — Impresión y cierre de demo
+#### ✅ Sprint 4 — Impresión y cierre de demo
 - Vista de impresión, folio de emisión, registro de emisiones, marca de agua.
 - Pruebas automatizadas de permisos y de las condiciones de aceptación.
 
