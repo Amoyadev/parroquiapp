@@ -60,7 +60,8 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
     permission_required = "sacramentos.view_partida"
     tipo = None
     CAMPOS_BUSQUEDA = (
-        "q", "parroquia", "presbitero", "libro", "partida", "padres", "anio_desde", "anio_hasta"
+        "q", "parroquia", "presbitero", "libro", "partida", "padres", "padrino", "testigo",
+        "anio_desde", "anio_hasta"
     )  # fmt: skip
 
     def get(self, request):
@@ -95,6 +96,8 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
                 libro=datos["libro"],
                 partida=datos["partida"],
                 padres=datos.get("padres", ""),
+                padrino=datos.get("padrino", ""),
+                testigo=datos.get("testigo", ""),
                 orden=orden,
             )
             paginador = Paginator(resultados, POR_PAGINA)
@@ -111,6 +114,8 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
                     "libro": datos["libro"],
                     "partida": datos["partida"],
                     "padres": datos.get("padres", ""),
+                    "padrino": datos.get("padrino", ""),
+                    "testigo": datos.get("testigo", ""),
                     "anio_desde": datos["anio_desde"],
                     "anio_hasta": datos["anio_hasta"],
                     "resultados": paginador.count,

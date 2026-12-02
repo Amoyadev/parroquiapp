@@ -428,3 +428,4 @@ cuidar las sesiones para que los cambios no queden «dentro», no haya errores y
 **Por confirmar con el titular:** si «dashboard público» se refería a la pantalla de ingreso (así se aplicó) o a otro tablero.
 - Validación: barra fija con botón verde grande «Validar los N seleccionados» (activo al marcar), confirmación al pulsar; el origen del ingreso se muestra solo en desarrollo.
 - Carrusel: se retiró el retrato 8 (queda en seis imágenes).
+- Búsqueda: confirmación filtra por «Padrino o madrina» y matrimonio por «Testigo» (se acotan con ese dato).

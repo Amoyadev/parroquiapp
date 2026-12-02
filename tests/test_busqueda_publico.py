@@ -254,3 +254,34 @@ def test_htmx_devuelve_solo_el_panel_con_la_tabla(cliente, parroquia):
     r = cliente.get(reverse("bautizos"), {"q": "soto"}, headers={"HX-Request": "true"})
     html = r.content.decode()
     assert "<html" not in html and 'class="tabla-excel"' in html
+
+
+def test_filtra_confirmacion_por_padrino_y_matrimonio_por_testigo(cliente, parroquia):
+    libro_c = LibroFactory(parroquia=parroquia, tipo_sacramento="CONFIRMACION")
+    c1 = PartidaConfirmacion.objects.create(
+        libro=libro_c, numero_partida=1, fecha_sacramento=date(1975, 5, 20), persona=PersonaFactory()
+    )
+    c2 = PartidaConfirmacion.objects.create(
+        libro=libro_c, numero_partida=2, fecha_sacramento=date(1975, 5, 20),
+        persona=PersonaFactory(nombres="Otra", apellido_paterno="Mora"),
+    )  # fmt: skip
+    Participante.objects.create(partida=c1, rol="PADRINO", nombre_texto="José Díaz")
+    Participante.objects.create(partida=c2, rol="TESTIGO", nombre_texto="José Díaz")
+    html = pedir(cliente, "confirmacion", padrino="jose diaz")
+    assert "1 resultado" in html and "Soto" in html and "Mora" not in html
+    assert "Padrino o madrina" in html and "Testigo" not in html
+
+    libro_m = LibroFactory(parroquia=parroquia, tipo_sacramento="MATRIMONIO")
+    p1, p2 = PersonaFactory(), PersonaFactory(nombres="Ana", apellido_paterno="Mora")
+    m1 = PartidaMatrimonio.objects.create(
+        libro=libro_m, numero_partida=1, fecha_sacramento=date(1980, 1, 1),
+        persona=p1, contrayente_1=p1, contrayente_2=p2,
+    )  # fmt: skip
+    m2 = PartidaMatrimonio.objects.create(
+        libro=libro_m, numero_partida=2, fecha_sacramento=date(1981, 1, 1),
+        persona=p2, contrayente_1=p2, contrayente_2=p1,
+    )  # fmt: skip
+    Participante.objects.create(partida=m1, rol="TESTIGO", nombre_texto="Pedro Rojas")
+    Participante.objects.create(partida=m2, rol="TESTIGO", nombre_texto="Luis Vega")
+    html = pedir(cliente, "matrimonio", testigo="rojas")
+    assert "1 resultado" in html and "Testigo" in html and "Padrino o madrina" not in html

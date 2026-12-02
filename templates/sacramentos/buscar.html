@@ -35,6 +35,18 @@
       {{ form.padres }}
     </div>
     {% endif %}
+    {% if form.padrino %}
+    <div class="col-12 col-md-6 col-xl-4">
+      <label class="form-label" for="{{ form.padrino.id_for_label }}">{{ form.padrino.label }}</label>
+      {{ form.padrino }}
+    </div>
+    {% endif %}
+    {% if form.testigo %}
+    <div class="col-12 col-md-6 col-xl-4">
+      <label class="form-label" for="{{ form.testigo.id_for_label }}">{{ form.testigo.label }}</label>
+      {{ form.testigo }}
+    </div>
+    {% endif %}
     <div class="w-100"></div>
     <div class="col-6 col-md-3">
       <label class="form-label" for="{{ form.libro.id_for_label }}">{{ form.libro.label }}</label>

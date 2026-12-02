@@ -58,6 +58,18 @@ class BusquedaForm(forms.Form):
         max_length=100,
         widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej.: Rosa Valdés"}),
     )
+    padrino = forms.CharField(
+        label="Padrino o madrina",
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej.: María Soto"}),
+    )
+    testigo = forms.CharField(
+        label="Testigo",
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej.: Pedro Rojas"}),
+    )
     anio_desde = forms.IntegerField(
         label="Año desde",
         required=False,
@@ -80,6 +92,10 @@ class BusquedaForm(forms.Form):
         self.varias_parroquias = self.fields["parroquia"].queryset.count() > 1
         if tipo != TipoSacramento.BAUTISMO:
             del self.fields["padres"]  # solo el bautismo registra a los padres
+        if tipo != TipoSacramento.CONFIRMACION:
+            del self.fields["padrino"]
+        if tipo != TipoSacramento.MATRIMONIO:
+            del self.fields["testigo"]
 
     def clean_q(self):
         termino = limpiar_texto(self.cleaned_data.get("q"))
@@ -93,6 +109,12 @@ class BusquedaForm(forms.Form):
 
     def clean_presbitero(self):
         return limpiar_texto(self.cleaned_data.get("presbitero"))
+
+    def clean_padrino(self):
+        return limpiar_texto(self.cleaned_data.get("padrino"))
+
+    def clean_testigo(self):
+        return limpiar_texto(self.cleaned_data.get("testigo"))
 
     def clean_padres(self):
         return limpiar_texto(self.cleaned_data.get("padres"))
@@ -108,6 +130,8 @@ class BusquedaForm(forms.Form):
                 datos.get("q")
                 or len(datos.get("presbitero") or "") >= MIN_CRITERIO
                 or len(datos.get("padres") or "") >= MIN_CRITERIO
+                or len(datos.get("padrino") or "") >= MIN_CRITERIO
+                or len(datos.get("testigo") or "") >= MIN_CRITERIO
                 or (datos.get("libro") and datos.get("partida"))
             )
             if not acota:

@@ -6,13 +6,13 @@ tolerancia a errores de tipeo mediante trigramas de PostgreSQL).
 """
 
 from django.contrib.postgres.search import TrigramSimilarity
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.db.models.functions import Greatest
 
 from apps.core.rut import normalizar_rut, validar_rut
 from apps.core.texto import normalizar_nombre
 
-from .models import Partida, PartidaBautismo, PartidaConfirmacion, PartidaMatrimonio, TipoSacramento
+from .models import Participante, Partida, PartidaBautismo, PartidaConfirmacion, PartidaMatrimonio, TipoSacramento
 
 MODELO_POR_TIPO = {
     TipoSacramento.BAUTISMO: PartidaBautismo,
@@ -87,6 +87,8 @@ def buscar(
     libro=None,
     partida=None,
     padres="",
+    padrino="",
+    testigo="",
     orden="",
 ):
     """Partidas visibles para ``usuario`` que cumplen todos los criterios indicados."""
@@ -134,6 +136,21 @@ def buscar(
             Q(nombre_padre__unaccent__icontains=padres)
             | Q(nombre_madre__unaccent__icontains=padres)
         )
+
+    for texto, roles, aplica in (
+        (padrino, (Participante.Rol.PADRINO, Participante.Rol.MADRINA), TipoSacramento.CONFIRMACION),
+        (testigo, (Participante.Rol.TESTIGO,), TipoSacramento.MATRIMONIO),
+    ):
+        if texto and tipo == aplica:
+            qs = qs.filter(
+                Exists(
+                    Participante.objects.filter(
+                        partida=OuterRef("pk"),
+                        rol__in=roles,
+                        nombre_texto__unaccent__icontains=texto,
+                    )
+                )
+            )
 
     criterio = _orden(orden) or (["-puntaje"] if modo == "nombre" else [])
     return qs.order_by(*criterio, "fecha_sacramento", "libro__numero", "numero_partida")
