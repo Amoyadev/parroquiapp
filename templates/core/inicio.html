@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio · Parroquiapp{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Bienvenido/a, {{ user.first_name|default:user.username }}.</h1>
+{% if perms.sacramentos.view_partida %}
+  <p class="text-secondary mb-4">Seleccione un registro en el panel izquierdo.</p>
+{% else %}
+  <p class="text-secondary mb-4">Su perfil administra cuentas y parroquias; no consulta datos sacramentales.</p>
+{% endif %}
+{% endblock %}

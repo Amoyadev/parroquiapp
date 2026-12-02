@@ -1,0 +1,67 @@
+{% load static %}<!doctype html>
+<html lang="es-CL" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
+  <title>{% block titulo %}Parroquiapp{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <nav class="nav-vertical" aria-label="Navegación principal">
+    <a class="marca text-decoration-none" href="{% url 'inicio' %}">
+      <span class="cruz" aria-hidden="true">&#10013;</span>SAS
+    </a>
+
+    {% if perms.sacramentos.view_partida %}
+      <a class="nav-item-vertical {% if request.resolver_match.url_name == 'bautizos' %}activo{% endif %}"
+         href="{% url 'bautizos' %}">
+        <i class="bi bi-droplet" aria-hidden="true"></i><span>Bautizos</span>
+      </a>
+      <a class="nav-item-vertical {% if request.resolver_match.url_name == 'confirmacion' %}activo{% endif %}"
+         href="{% url 'confirmacion' %}">
+        <i class="bi bi-fire" aria-hidden="true"></i><span>Confirm.</span>
+      </a>
+      <a class="nav-item-vertical {% if request.resolver_match.url_name == 'matrimonio' %}activo{% endif %}"
+         href="{% url 'matrimonio' %}">
+        <i class="bi bi-heart" aria-hidden="true"></i><span>Matrim.</span>
+      </a>
+    {% endif %}
+    {% if user.is_staff %}
+      <a class="nav-item-vertical" href="{{ ADMIN_URL }}">
+        <i class="bi bi-gear" aria-hidden="true"></i><span>Gestión</span>
+      </a>
+    {% endif %}
+
+    <div class="nav-pie">
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="nav-item-vertical">
+          <i class="bi bi-power" aria-hidden="true"></i><span>Salir</span>
+        </button>
+      </form>
+    </div>
+  </nav>
+
+  <div class="contenido-principal">
+    <header class="barra-superior">
+      <span class="nombre-parroquia">
+        {% for p in user.parroquias.all %}{{ p.nombre }}{% if not forloop.last %} · {% endif %}{% empty %}Parroquiapp{% endfor %}
+      </span>
+      <span class="text-secondary">
+        <i class="bi bi-person-circle" aria-hidden="true"></i>
+        {{ user.get_full_name|default:user.username }}
+      </span>
+    </header>
+    <main class="p-4">
+      {% block contenido %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

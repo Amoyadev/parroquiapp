@@ -8,4 +8,5 @@ urlpatterns = [
     path("health/", health, name="health"),
     path(settings.ADMIN_URL, admin.site.urls),
     path("", include("apps.cuentas.urls")),
+    path("", include("apps.core.urls")),
 ]

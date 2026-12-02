@@ -23,7 +23,9 @@ INSTALLED_APPS = [
     "django_otp",
     "django_otp.plugins.otp_totp",
     "apps.core",
+    "apps.territorial",
     "apps.cuentas",
+    "apps.auditoria",
 ]
 
 AUTH_USER_MODEL = "cuentas.Usuario"

@@ -1,0 +1,177 @@
+:root {
+  --acento: #7a1f2b;
+  --acento-oscuro: #5e1721;
+  --carbon: #1f2329;
+  --carbon-claro: #2b3037;
+  --fondo: #f4f5f7;
+  --texto-menu: #c4cad3;
+  --ancho-nav: 88px;
+}
+
+body {
+  background: var(--fondo);
+  color: #212529;
+}
+
+.btn-acento {
+  --bs-btn-bg: var(--acento);
+  --bs-btn-border-color: var(--acento);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--acento-oscuro);
+  --bs-btn-hover-border-color: var(--acento-oscuro);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--acento-oscuro);
+  --bs-btn-active-border-color: var(--acento-oscuro);
+  --bs-btn-active-color: #fff;
+  --bs-btn-focus-shadow-rgb: 122, 31, 43;
+}
+
+.form-control:focus {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 0.2rem rgba(122, 31, 43, 0.2);
+}
+
+/* ---- Login ---- */
+.pagina-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.tarjeta-login {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border-radius: 0.5rem;
+  border-top: 4px solid var(--acento);
+  box-shadow: 0 6px 24px rgba(31, 35, 41, 0.12);
+  padding: 2rem 2rem 1.5rem;
+}
+
+.cruz {
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--acento);
+}
+
+.titulo-parroquia {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+  color: var(--carbon);
+}
+
+.aviso-acceso {
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+/* ---- Layout con navbar vertical ---- */
+.nav-vertical {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--ancho-nav);
+  background: var(--carbon);
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0;
+  z-index: 1030;
+}
+
+.nav-vertical .marca {
+  text-align: center;
+  color: #fff;
+  padding: 0.5rem 0 0.9rem;
+  border-bottom: 1px solid var(--carbon-claro);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.nav-vertical .marca .cruz {
+  display: block;
+  font-size: 1.6rem;
+  color: #fff;
+}
+
+.nav-vertical .nav-item-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0.15rem 0.45rem;
+  padding: 0.6rem 0.2rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--texto-menu);
+  text-decoration: none;
+  font-size: 0.72rem;
+  width: calc(100% - 0.9rem);
+  cursor: pointer;
+}
+
+.nav-vertical .nav-item-vertical i {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.nav-vertical .nav-item-vertical:hover,
+.nav-vertical .nav-item-vertical:focus-visible {
+  background: var(--carbon-claro);
+  color: #fff;
+}
+
+.nav-vertical .nav-item-vertical.activo {
+  background: var(--acento);
+  color: #fff;
+}
+
+.nav-vertical .nav-pie {
+  margin-top: auto;
+  border-top: 1px solid var(--carbon-claro);
+  padding-top: 0.5rem;
+}
+
+.contenido-principal {
+  margin-left: var(--ancho-nav);
+  min-height: 100vh;
+}
+
+.barra-superior {
+  background: #fff;
+  border-bottom: 1px solid #dee2e6;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.barra-superior .nombre-parroquia {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  color: var(--carbon);
+}
+
+.tarjeta-conteo {
+  border: 0;
+  border-left: 4px solid var(--acento);
+  box-shadow: 0 1px 4px rgba(31, 35, 41, 0.1);
+}
+
+.tarjeta-conteo .cifra {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--acento);
+}
+
+@media (max-width: 575.98px) {
+  :root {
+    --ancho-nav: 72px;
+  }
+
+  .barra-superior {
+    padding: 0.6rem 0.8rem;
+  }
+}
