@@ -1,41 +1,53 @@
 {% extends "base_auth.html" %}
 {% block titulo %}Ingreso · Parroquia San Alberto de Sicilia{% endblock %}
 {% block contenido %}
-<div class="tarjeta-login">
-  <div class="text-center mb-4">
-    <div class="cruz" aria-hidden="true">&#10013;</div>
-    <h1 class="titulo-parroquia mt-2 mb-1">Parroquia San Alberto de Sicilia</h1>
-    <p class="text-secondary mb-0">Registro Sacramental</p>
-  </div>
+<div class="login-dividido">
+  <section class="login-imagen" aria-label="Fachada de la Parroquia San Alberto de Sicilia">
+    <div class="login-imagen-texto">
+      <span class="cruz">{% include "core/_cruz.html" %}</span>
+      <p class="mb-0">Custodiando la memoria sacramental de nuestra comunidad.</p>
+    </div>
+  </section>
 
-  {% if bloqueado %}
-    <div class="alert alert-danger py-2" role="alert">
-      Demasiados intentos fallidos. Intente nuevamente en 15 minutos.
-    </div>
-  {% elif form.non_field_errors %}
-    <div class="alert alert-danger py-2" role="alert">
-      {% for error in form.non_field_errors %}{{ error }}{% endfor %}
-    </div>
-  {% endif %}
+  <section class="login-formulario">
+    <div class="tarjeta-login">
+      <div class="text-center mb-4">
+        <div class="cruz">{% include "core/_cruz.html" %}</div>
+        <h1 class="titulo-parroquia mt-2 mb-1">Parroquia San Alberto de Sicilia</h1>
+        <p class="text-secondary mb-0">Registro Sacramental</p>
+        <hr class="filete-dorado mx-auto">
+      </div>
 
-  <form method="post" novalidate>
-    {% csrf_token %}
-    <div class="mb-3">
-      <label class="visually-hidden" for="{{ form.username.id_for_label }}">Usuario</label>
-      {{ form.username }}
-    </div>
-    <div class="mb-3">
-      <label class="visually-hidden" for="{{ form.password.id_for_label }}">Contraseña</label>
-      {{ form.password }}
-    </div>
-    <input type="hidden" name="next" value="{{ next }}">
-    <div class="d-grid">
-      <button type="submit" class="btn btn-acento">Ingresar</button>
-    </div>
-  </form>
+      {% if bloqueado %}
+        <div class="alert alert-danger py-2" role="alert">
+          Demasiados intentos fallidos. Intente nuevamente en 15 minutos.
+        </div>
+      {% elif form.non_field_errors %}
+        <div class="alert alert-danger py-2" role="alert">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
 
-  <p class="aviso-acceso text-center mt-4 mb-0">
-    Acceso exclusivo para personal autorizado.<br>Toda actividad queda registrada.
-  </p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="visually-hidden" for="{{ form.username.id_for_label }}">Usuario</label>
+          {{ form.username }}
+        </div>
+        <div class="mb-3">
+          <label class="visually-hidden" for="{{ form.password.id_for_label }}">Contraseña</label>
+          {{ form.password }}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="d-grid">
+          <button type="submit" class="btn btn-acento">Ingresar</button>
+        </div>
+      </form>
+
+      <p class="aviso-acceso text-center mt-4 mb-0">
+        Acceso exclusivo para personal autorizado.<br>Toda actividad queda registrada.
+      </p>
+    </div>
+  </section>
 </div>
 {% endblock %}

@@ -1,12 +1,27 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}Inicio · Parroquiapp{% endblock %}
 {% block contenido %}
-<h1 class="h3 mb-1">Bienvenido/a, {{ user.first_name|default:user.username }}.</h1>
-{% if perms.sacramentos.view_partida %}
-  <p class="text-secondary mb-4">Seleccione un registro en el panel izquierdo.</p>
-{% else %}
-  <p class="text-secondary mb-4">Su perfil administra cuentas y parroquias; no consulta datos sacramentales.</p>
-{% endif %}
+<div class="card tarjeta-bienvenida mb-4">
+  <div class="row g-0">
+    <div class="col-sm-3 col-lg-2 d-none d-sm-block">
+      <img class="bienvenida-imagen" src="{% static 'img/parroquia/san-alberto-pintura.webp' %}"
+           alt="San Alberto de Sicilia" width="526" height="831">
+    </div>
+    <div class="col">
+      <div class="card-body p-4">
+        <h1 class="h3 titulo-parroquia mb-1">Bienvenido/a, {{ user.first_name|default:user.username }}.</h1>
+        <hr class="filete-dorado">
+        {% if perms.sacramentos.view_partida %}
+          <p class="text-secondary mb-0">Seleccione un registro en el panel izquierdo para buscar una partida.</p>
+        {% else %}
+          <p class="text-secondary mb-0">Su perfil administra cuentas y parroquias; no consulta datos sacramentales.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
 {% if conteos %}
 <div class="row g-3">
   {% for etiqueta, cifra in conteos %}

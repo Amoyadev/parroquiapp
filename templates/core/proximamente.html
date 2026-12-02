@@ -1,6 +1,12 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}Próximamente · Parroquiapp{% endblock %}
 {% block contenido %}
-<h1 class="h3 mb-2">{{ sacramento|capfirst }}</h1>
-<div class="alert alert-secondary">Próximamente: esta sección se habilitará en el siguiente sprint.</div>
+<div class="pagina-serena text-center">
+  <img class="imagen-serena mb-3" src="{% static 'img/parroquia/san-alberto-detalle.webp' %}"
+       alt="" width="443" height="691">
+  <h1 class="h3 titulo-parroquia mb-2">{{ sacramento|capfirst }}</h1>
+  <hr class="filete-dorado mx-auto">
+  <p class="text-secondary">Esta sección se habilitará en el siguiente sprint.</p>
+</div>
 {% endblock %}

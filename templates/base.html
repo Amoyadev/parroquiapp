@@ -13,7 +13,7 @@
 <body>
   <nav class="nav-vertical" aria-label="Navegación principal">
     <a class="marca text-decoration-none" href="{% url 'inicio' %}">
-      <span class="cruz" aria-hidden="true">&#10013;</span>SAS
+      <span class="cruz">{% include "core/_cruz.html" %}</span>SAS
     </a>
 
     {% if perms.sacramentos.view_partida %}

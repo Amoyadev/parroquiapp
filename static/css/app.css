@@ -6,6 +6,7 @@
   --fondo: #f4f5f7;
   --texto-menu: #c4cad3;
   --ancho-nav: 88px;
+  --dorado: #b08d57;
 }
 
 body {
@@ -31,15 +32,58 @@ body {
   box-shadow: 0 0 0 0.2rem rgba(122, 31, 43, 0.2);
 }
 
-/* ---- Login ---- */
+/* ---- Login: imagen a la izquierda, formulario a la derecha ---- */
 .pagina-login {
   min-height: 100vh;
+}
+.login-dividido {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.login-imagen {
+  display: none;
+  position: relative;
+  background: var(--carbon) url("../img/parroquia/fachada-parroquia.webp") center / cover no-repeat;
+}
+.login-imagen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(31, 35, 41, 0.15) 0%, rgba(31, 35, 41, 0.75) 100%);
+}
+.login-imagen-texto {
+  position: absolute;
+  left: 2.5rem;
+  right: 2.5rem;
+  bottom: 2.5rem;
+  z-index: 1;
+  color: #f1ece3;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  border-left: 2px solid var(--dorado);
+  padding-left: 1rem;
+}
+.login-imagen-texto .cruz {
+  display: block;
+  font-size: 1.8rem;
+  color: var(--dorado);
+  margin-bottom: 0.4rem;
+}
+.login-formulario {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
 }
-
+@media (min-width: 992px) {
+  .login-dividido {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .login-imagen {
+    display: block;
+  }
+}
 .tarjeta-login {
   width: 100%;
   max-width: 400px;
@@ -49,7 +93,17 @@ body {
   box-shadow: 0 6px 24px rgba(31, 35, 41, 0.12);
   padding: 2rem 2rem 1.5rem;
 }
-
+.filete-dorado {
+  width: 64px;
+  border: 0;
+  border-top: 2px solid var(--dorado);
+  opacity: 1;
+  margin: 0.9rem 0;
+}
+.text-center .filete-dorado {
+  margin-left: auto;
+  margin-right: auto;
+}
 .cruz {
   font-size: 2.6rem;
   line-height: 1;
@@ -166,6 +220,30 @@ body {
   color: var(--acento);
 }
 
+/* ---- Home y páginas serenas ---- */
+.tarjeta-bienvenida {
+  border: 0;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(31, 35, 41, 0.1);
+}
+.bienvenida-imagen {
+  width: 100%;
+  height: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+.pagina-serena {
+  max-width: 420px;
+  margin: 2rem auto;
+}
+.imagen-serena {
+  width: 160px;
+  height: auto;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 16px rgba(31, 35, 41, 0.15);
+}
 @media (max-width: 575.98px) {
   :root {
     --ancho-nav: 72px;
@@ -174,4 +252,9 @@ body {
   .barra-superior {
     padding: 0.6rem 0.8rem;
   }
+}
+.cruz-svg {
+  width: 0.75em;
+  height: 1em;
+  vertical-align: -0.1em;
 }
