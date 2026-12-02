@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load l10n formato %}
+{% load l10n formato static %}
 {% block titulo %}Por validar · Parroquiapp{% endblock %}
 {% block contenido %}
 <h1 class="h3 titulo-parroquia mb-1">Registros por validar</h1>
@@ -47,12 +47,16 @@
     </table>
   </div>
 
-  <div class="barra-masiva">
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" name="confirmo" id="confirmo" value="1">
-      <label class="form-check-label" for="confirmo">Confirmo que revisé los registros seleccionados y que los sacramentos se realizaron.</label>
+  <div class="barra-validar" data-barra-validar>
+    <div class="barra-validar-texto">
+      <i class="bi bi-check2-circle" aria-hidden="true"></i>
+      <span><strong data-validar-cantidad>0</strong> registro(s) seleccionado(s)</span>
     </div>
-    <button type="submit" class="btn btn-outline-secondary btn-lg"><i class="bi bi-check2-square" aria-hidden="true"></i> Validar los seleccionados</button>
+    <input type="hidden" name="confirmo" value="" data-validar-confirmo>
+    <button type="submit" class="btn btn-validar" data-validar-boton disabled>
+      <i class="bi bi-patch-check-fill" aria-hidden="true"></i> Validar seleccionados
+    </button>
+    <p class="barra-validar-ayuda mb-0">Marque los registros que revisó. Al validar, se confirma que los sacramentos se realizaron.</p>
   </div>
 </form>
 
@@ -69,3 +73,4 @@
   <div class="alert alert-success" role="status"><i class="bi bi-patch-check" aria-hidden="true"></i> No hay registros por validar. ¡Todo al día!</div>
 {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/validar.js' %}"></script>{% endblock %}

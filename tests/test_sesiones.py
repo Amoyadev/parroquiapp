@@ -288,7 +288,8 @@ def test_el_intento_fallido_tambien_guarda_el_origen(client):
     )
 
 
-def test_el_inicio_muestra_desde_donde_se_ingreso_y_el_ingreso_anterior(client):
+def test_el_inicio_muestra_desde_donde_se_ingreso_solo_en_desarrollo(client, settings):
+    settings.DEBUG = True
     UsuarioFactory(username="ana", password=CLAVE)
     ingresar(
         client,
@@ -324,3 +325,11 @@ def test_el_origen_en_pantalla_se_escapa(client):
     ingresar(client, HTTP_CF_IPCITY="<b>X</b>")
     html = client.get(reverse("inicio")).content.decode()
     assert "<b>X</b>" not in html
+
+
+def test_el_inicio_publico_no_muestra_el_origen_del_ingreso(client, settings):
+    settings.DEBUG = False
+    UsuarioFactory(username="ana", password=CLAVE)
+    ingresar(client, HTTP_CF_IPCOUNTRY="CL", HTTP_USER_AGENT=WINDOWS)
+    html = client.get(reverse("inicio")).content.decode()
+    assert "Ingresó desde" not in html and "Ingreso anterior" not in html

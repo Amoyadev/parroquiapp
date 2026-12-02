@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.http import HttpResponse
@@ -63,7 +64,8 @@ class InicioView(LoginRequiredMixin, TemplateView):
         contexto["hoy"] = timezone.localdate()
         contexto["lectura"] = obtener_lectura(contexto["hoy"])
         contexto["clima"] = self._clima(usuario)
-        contexto.update(self._ingresos(usuario))
+        if settings.DEBUG:  # el origen del ingreso es una ayuda solo de desarrollo
+            contexto.update(self._ingresos(usuario))
         contexto["retratos_iniciales"] = retratos.elegir()
         contexto["retratos_todos"] = retratos.todos()
         contexto["retratos_cada_ms"] = retratos.SEGUNDOS_ENTRE_CAMBIOS * 1000

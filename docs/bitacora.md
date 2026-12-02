@@ -426,3 +426,4 @@ cuidar las sesiones para que los cambios no queden «dentro», no haya errores y
 
 **Verificado:** 614 pruebas; el aviso se comprobó en un navegador real con una sesión simulada de 60 s.
 **Por confirmar con el titular:** si «dashboard público» se refería a la pantalla de ingreso (así se aplicó) o a otro tablero.
+- Validación: barra fija con botón verde grande «Validar los N seleccionados» (activo al marcar), confirmación al pulsar; el origen del ingreso se muestra solo en desarrollo.
