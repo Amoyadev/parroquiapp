@@ -101,7 +101,14 @@ def test_dispersar_fechas_solo_toca_demo_sin_texto_transcrito():
 def test_inicio_muestra_los_dos_retratos_y_la_resena_de_san_alberto(client):
     client.force_login(UsuarioFactory())
     html = client.get(reverse("inicio")).content.decode()
-    assert "san-alberto-pintura" in html and "san-alberto-carmelita" in html
+    assert (
+        "san-alberto-trapani" in html
+        and "san-alberto-pintura" in html
+        and "san-alberto-carmelita" in html
+    )
+    assert html.index("san-alberto-trapani") < html.index(
+        "san-alberto-pintura"
+    )  # el afiche es el principal
     assert (
         'class="popup-santo" role="tooltip"' in html
         and 'aria-describedby="popup-san-alberto"' in html
