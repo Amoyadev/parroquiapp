@@ -125,3 +125,26 @@ validez canónica de firma electrónica, acceso a ClaveÚnica).
   sirven bien por HTTP).
 - `nginx/prod.conf` (TLS propio) y el `REVOKE` con rol distinto del dueño siguen sin probar.
 - 2FA y flujo de cambio de contraseña (Fase 1). Ver deuda técnica en `QA.md` §4.
+
+---
+
+## 02-12-2026 (noche) — URL pública en línea: https://registro.parroquiasanalberto.info
+
+**Qué se hizo**
+- Dominio `parroquiasanalberto.info` (registrado hoy en DonDominio) delegado a Cloudflare (plan gratuito).
+- Túnel nombrado `parroquiapp` de Cloudflare, ruta publicada `registro.parroquiasanalberto.info` → `http://nginx:80`.
+  La app corre con `docker-compose.prod.yml` (modo producción) en el equipo del titular, con el servicio `tunel-fijo`.
+
+**Verificado a través de la URL pública**
+- HTTPS válido (HTTP/2), `HSTS`, `CSP`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, COOP, cookies `Secure`/`HttpOnly`.
+- HTTP redirige a HTTPS (301). Un `Host` ajeno responde 400.
+- Login como `secretaria_sas`, home con conteos, búsqueda, ficha y emisión de certificado con marca "SIN VALIDEZ".
+- La IP registrada en la auditoría es la del visitante (no la interna de Docker): `CF-Connecting-IP` llega bien a Django.
+
+**Observaciones**
+- El token del túnel se compartió en el chat por error. Corresponde regenerarlo (Cloudflare → túnel → *Rotate token*)
+  y pegar el nuevo solo en `.env.prod`. **Pendiente.**
+- La base de demo ya tiene 2 certificados de prueba emitidos durante las verificaciones (los folios siguen desde el 000003).
+- La disponibilidad depende de que el equipo del titular esté encendido y Docker corriendo (`restart: unless-stopped`
+  reinicia los contenedores al arrancar Docker). Para estar siempre arriba, pasar al VPS (`DESPLIEGUE.md` §3).
+- Whois Privacy del dominio estaba desactivado en DonDominio. **Pendiente** activarlo si es gratuito.
