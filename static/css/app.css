@@ -373,3 +373,105 @@ body {
   font-weight: 700;
   fill: #343a40;
 }
+/* ---- Navegación: botón Añadir (distinto de los de consulta) ---- */
+.nav-vertical .nav-separador {
+  border-top: 1px solid var(--carbon-claro);
+  margin: 0.6rem 0.7rem 0.45rem;
+}
+.nav-vertical .nav-anadir {
+  border: 1px solid rgba(176, 141, 87, 0.6);
+  color: #e6cf9f;
+}
+.nav-vertical .nav-anadir i {
+  color: var(--dorado);
+}
+.nav-vertical .nav-anadir:hover,
+.nav-vertical .nav-anadir:focus-visible {
+  background: var(--carbon-claro);
+  color: #f3e3bd;
+}
+.nav-vertical .nav-anadir.activo {
+  background: var(--dorado);
+  border-color: var(--dorado);
+  color: var(--carbon);
+}
+.nav-vertical .nav-anadir.activo i {
+  color: var(--carbon);
+}
+/* ---- Pantalla Añadir ---- */
+.tarjeta-accion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 170px;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-top: 4px solid var(--acento);
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 1px 4px rgba(31, 35, 41, 0.08);
+}
+.tarjeta-accion:hover,
+.tarjeta-accion:focus-visible {
+  border-top-color: var(--dorado);
+  box-shadow: 0 4px 14px rgba(31, 35, 41, 0.16);
+}
+.tarjeta-accion i {
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--acento);
+}
+.tarjeta-accion-titulo {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.4rem;
+  color: var(--carbon);
+}
+.tarjeta-accion-texto {
+  font-size: 1.05rem;
+  color: #5c636a;
+}
+/* ---- Formularios de registro (letra y espacios más generosos) ---- */
+.enlace-volver {
+  font-size: 1.05rem;
+  color: var(--acento);
+  text-decoration: none;
+}
+.formulario-anadir .seccion-formulario {
+  background: #fff;
+  border: 0;
+  border-left: 4px solid var(--dorado);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 4px rgba(31, 35, 41, 0.08);
+  padding: 1.25rem 1.5rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+/* Se conserva el comportamiento de Bootstrap (float + width 100%) para que el título quede
+   dentro de la tarjeta y no sobre su borde. */
+.formulario-anadir legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  color: var(--carbon);
+}
+.formulario-anadir .form-label {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.formulario-anadir .form-control,
+.formulario-anadir .form-select {
+  font-size: 1.1rem;
+  padding: 0.6rem 0.8rem;
+}
+.formulario-anadir .form-text {
+  font-size: 0.95rem;
+}
+.error-campo {
+  margin-top: 0.3rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #b02a37;
+}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}{{ form.titulo }} · Parroquiapp{% endblock %}
+{% block contenido %}
+<a class="enlace-volver" href="{% url 'anadir' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a Añadir</a>
+<h1 class="h3 titulo-parroquia mt-2 mb-1">{{ form.titulo }}</h1>
+<hr class="filete-dorado">
+
+{% if form.sin_parroquia %}
+  <div class="alert alert-warning" role="alert">
+    Su cuenta no tiene una parroquia asignada, por eso no puede guardar registros.
+    Pida al administrador que se la asigne.
+  </div>
+{% elif form.errors %}
+  <div class="alert alert-danger" role="alert">
+    <strong>Revise los datos.</strong> Hay campos que necesitan corrección; están marcados en rojo más abajo.
+  </div>
+{% endif %}
+
+<form method="post" class="formulario-anadir" novalidate>
+  {% csrf_token %}
+  {% for titulo, ayuda, campos in form.secciones_renderizadas %}
+    <fieldset class="seccion-formulario">
+      <legend>{{ forloop.counter }}. {{ titulo }}</legend>
+      {% if ayuda %}<p class="text-secondary">{{ ayuda }}</p>{% endif %}
+      <div class="row g-3">
+        {% for campo in campos %}{% include "sacramentos/_campo.html" %}{% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+
+  <p class="text-secondary">El registro queda como <strong>borrador</strong> hasta que el párroco lo valide.</p>
+  <div class="d-flex flex-wrap gap-3 mb-5">
+    <button type="submit" class="btn btn-acento btn-lg px-5"{% if form.sin_parroquia %} disabled{% endif %}>
+      <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar registro
+    </button>
+    <a class="btn btn-outline-secondary btn-lg" href="{% url 'anadir' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

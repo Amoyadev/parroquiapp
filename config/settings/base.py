@@ -145,6 +145,9 @@ LITURGIA_URL = "https://feed.evangelizo.org/v2/reader.php"
 LITURGIA_TIMEOUT = 4  # segundos
 LITURGIA_REINTENTO = 300  # segundos sin reintentar tras un fallo
 
+# Las etiquetas de mensajes se usan como clase de Bootstrap (alert-danger).
+MESSAGE_TAGS = {40: "danger"}
+
 # --- Internacionalización -----------------------------------------------------
 LANGUAGE_CODE = "es-cl"
 TIME_ZONE = "America/Santiago"

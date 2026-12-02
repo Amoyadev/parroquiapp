@@ -19,6 +19,10 @@ MATRIZ = {
     ("ficha", "get"): [403, 200, 200, 200],
     ("emitir", "post"): [403, 302, 302, 403],
     ("certificado", "get"): [403, 200, 200, 403],
+    ("anadir", "get"): [403, 200, 200, 200],
+    ("anadir_bautizo", "get"): [403, 200, 200, 200],
+    ("anadir_confirmacion", "get"): [403, 200, 200, 200],
+    ("anadir_matrimonio", "get"): [403, 200, 200, 200],
 }
 
 

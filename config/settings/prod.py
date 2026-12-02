@@ -55,3 +55,10 @@ CONTENT_SECURITY_POLICY = {
         "form-action": ["'self'"],
     }
 }
+
+# Los archivos estáticos llevan una huella en el nombre (app.3f9a1c.css): al actualizar la app
+# los navegadores y Cloudflare piden el archivo nuevo en vez de mostrar el diseño anterior.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+}

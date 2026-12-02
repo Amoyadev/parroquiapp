@@ -1,11 +1,13 @@
 """Búsqueda y ficha de partidas (Sprint 3)."""
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.paginator import Paginator
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils.cache import patch_vary_headers
 from django.views import View
+from django.views.generic import TemplateView
 
 from apps.auditoria.models import EventoAuditoria
 from apps.auditoria.servicios import busquedas_recientes, registrar
@@ -16,7 +18,9 @@ from apps.core.respuestas import no_encontrada
 from .acceso import partida_visible
 from .busqueda import POR_PAGINA, buscar, interpretar_termino
 from .forms import BusquedaForm
+from .forms_anadir import FORMULARIOS
 from .models import Participante, Partida, TipoSacramento
+from .registro import registrar_partida
 
 # Textos y nombre de URL por sacramento.
 META = {
@@ -179,3 +183,50 @@ class FichaView(LoginRequiredMixin, PermisoAuditadoMixin, View):
                 "puede_emitir": request.user.has_perm("sacramentos.emitir_certificado"),
             },
         )
+
+
+class AnadirView(LoginRequiredMixin, PermisoAuditadoMixin, TemplateView):
+    """Pantalla de inicio de "Añadir": elegir qué se quiere registrar."""
+
+    permission_required = "sacramentos.add_partida"
+    template_name = "sacramentos/anadir.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(nav_activo="anadir", **kwargs)
+
+
+class AnadirFormView(LoginRequiredMixin, PermisoAuditadoMixin, View):
+    """Formulario para registrar una partida (una por una)."""
+
+    tipo = None
+
+    def get_permission_required(self):
+        clase = {
+            TipoSacramento.BAUTISMO: "partidabautismo",
+            TipoSacramento.CONFIRMACION: "partidaconfirmacion",
+            TipoSacramento.MATRIMONIO: "partidamatrimonio",
+        }[self.tipo]
+        return ("sacramentos.add_partida", f"sacramentos.add_{clase}")
+
+    def _mostrar(self, request, form, status=200):
+        return render(
+            request,
+            "sacramentos/anadir_formulario.html",
+            {"form": form, "tipo": self.tipo, "nav_activo": "anadir"},
+            status=status,
+        )
+
+    def get(self, request):
+        return self._mostrar(request, FORMULARIOS[self.tipo](usuario=request.user))
+
+    def post(self, request):
+        form = FORMULARIOS[self.tipo](request.POST, usuario=request.user)
+        if form.sin_parroquia or not form.is_valid():
+            return self._mostrar(request, form)
+        partida = registrar_partida(self.tipo, form.cleaned_data, request.user, request)
+        messages.success(
+            request,
+            "El registro se guardó como borrador: el párroco lo validará. "
+            "Puede revisarlo aquí abajo o añadir otro desde el botón «Añadir».",
+        )
+        return redirect("ficha", pk=partida.pk)

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Añadir · Parroquiapp{% endblock %}
+{% block contenido %}
+<h1 class="h3 titulo-parroquia mb-1">Añadir registros</h1>
+<hr class="filete-dorado">
+<p class="lead text-secondary">¿Qué desea registrar?</p>
+
+<div class="row g-4 mt-1">
+  <div class="col-12 col-md-6 col-xl-4">
+    <a class="tarjeta-accion" href="{% url 'anadir_bautizo' %}">
+      <i class="bi bi-droplet" aria-hidden="true"></i>
+      <span class="tarjeta-accion-titulo">Un bautizo</span>
+      <span class="tarjeta-accion-texto">Ingresar una partida de bautismo, completando un formulario.</span>
+    </a>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <a class="tarjeta-accion" href="{% url 'anadir_confirmacion' %}">
+      <i class="bi bi-fire" aria-hidden="true"></i>
+      <span class="tarjeta-accion-titulo">Una confirmación</span>
+      <span class="tarjeta-accion-texto">Ingresar una partida de confirmación.</span>
+    </a>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <a class="tarjeta-accion" href="{% url 'anadir_matrimonio' %}">
+      <i class="bi bi-heart" aria-hidden="true"></i>
+      <span class="tarjeta-accion-titulo">Un matrimonio</span>
+      <span class="tarjeta-accion-texto">Ingresar una partida de matrimonio.</span>
+    </a>
+  </div>
+</div>
+<p class="text-secondary mt-4 mb-0">
+  Todo lo que se añade queda como <strong>borrador</strong> hasta que el párroco lo valide.
+</p>
+{% endblock %}

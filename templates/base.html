@@ -18,16 +18,23 @@
 
     {% if perms.sacramentos.view_partida %}
       <a class="nav-item-vertical {% if nav_activo == 'bautizos' %}activo{% endif %}"
-         href="{% url 'bautizos' %}">
+         href="{% url 'bautizos' %}" title="Buscar bautizos">
         <i class="bi bi-droplet" aria-hidden="true"></i><span>Bautizos</span>
       </a>
       <a class="nav-item-vertical {% if nav_activo == 'confirmacion' %}activo{% endif %}"
-         href="{% url 'confirmacion' %}">
+         href="{% url 'confirmacion' %}" title="Buscar confirmaciones">
         <i class="bi bi-fire" aria-hidden="true"></i><span>Confirm.</span>
       </a>
       <a class="nav-item-vertical {% if nav_activo == 'matrimonio' %}activo{% endif %}"
-         href="{% url 'matrimonio' %}">
+         href="{% url 'matrimonio' %}" title="Buscar matrimonios">
         <i class="bi bi-heart" aria-hidden="true"></i><span>Matrim.</span>
+      </a>
+    {% endif %}
+    {% if perms.sacramentos.add_partida %}
+      <div class="nav-separador" role="separator"></div>
+      <a class="nav-item-vertical nav-anadir {% if nav_activo == 'anadir' %}activo{% endif %}"
+         href="{% url 'anadir' %}" title="Añadir registros nuevos">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i><span>Añadir</span>
       </a>
     {% endif %}
     {% if user.is_staff %}
@@ -57,6 +64,9 @@
       </span>
     </header>
     <main class="p-4">
+      {% for mensaje in messages %}
+        <div class="alert alert-{{ mensaje.level_tag|default:'info' }}" role="status">{{ mensaje }}</div>
+      {% endfor %}
       {% block contenido %}{% endblock %}
     </main>
   </div>

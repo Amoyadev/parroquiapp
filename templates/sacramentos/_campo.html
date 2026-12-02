@@ -1,0 +1,6 @@
+<div class="col-12 {% if campo.name == 'parroquia' or campo.name == 'fecha_sacramento' %}col-md-8{% else %}col-md-6{% endif %}">
+  <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+  {{ campo }}
+  {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+  {% for error in campo.errors %}<div class="error-campo" role="alert">{{ error }}</div>{% endfor %}
+</div>
