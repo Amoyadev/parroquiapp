@@ -1161,3 +1161,73 @@ body {
     font-size: 1.7rem;
   }
 }
+/* ---- Clima en el inicio ---- */
+.clima {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.85rem 0.7rem;
+  background: #faf6ee;
+  border: 1px solid #e3d5bd;
+  border-left: 4px solid var(--dorado);
+  border-radius: 0.5rem;
+}
+.clima-principal {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.clima-icono {
+  font-size: 2.3rem;
+  line-height: 1;
+  color: #b5832e;
+}
+.clima-temperatura {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--carbon);
+}
+.clima-temperatura span {
+  font-size: 1rem;
+  margin-left: 0.1rem;
+  color: #6c757d;
+}
+.clima-estado {
+  font-size: 0.95rem;
+  color: #4b4f55;
+}
+.clima-lugar {
+  margin: 0.55rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--carbon);
+  line-height: 1.3;
+}
+.clima-lugar i {
+  color: var(--acento);
+}
+.clima-fuente {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: #8a9099;
+}
+.clima-movil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  margin: 0 0 0.9rem;
+  padding: 0.5rem 0.7rem;
+  background: #faf6ee;
+  border-left: 4px solid var(--dorado);
+  border-radius: 0.35rem;
+  font-size: 0.95rem;
+}
+.clima-movil > i {
+  font-size: 1.4rem;
+  color: #b5832e;
+}
+.clima-movil-lugar {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: #5c636a;
+}

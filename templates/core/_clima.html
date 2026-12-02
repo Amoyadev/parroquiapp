@@ -1,0 +1,22 @@
+{# Clima actual en la comuna de la parroquia (Open-Meteo.com). Texto plano, siempre escapado. #}
+{% if clima %}
+{% if variante == "movil" %}
+  <p class="clima-movil" role="group" aria-label="Clima actual en {{ clima.comuna }}">
+    <i class="bi {{ clima.icono }}" aria-hidden="true"></i>
+    <strong>{{ clima.temperatura }}°C</strong> {{ clima.estado }}
+    <span class="clima-movil-lugar"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ clima.comuna }} - {{ clima.region }}</span>
+  </p>
+{% else %}
+  <div class="clima" role="group" aria-label="Clima actual en {{ clima.comuna }}">
+    <div class="clima-principal">
+      <i class="bi {{ clima.icono }} clima-icono" aria-hidden="true"></i>
+      <div>
+        <div class="clima-temperatura">{{ clima.temperatura }}<span>°C</span></div>
+        <div class="clima-estado">{{ clima.estado }}</div>
+      </div>
+    </div>
+    <p class="clima-lugar"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ clima.comuna }} - {{ clima.region }}</p>
+    <p class="clima-fuente">Sensación {{ clima.sensacion }}°C · Open-Meteo.com</p>
+  </div>
+{% endif %}
+{% endif %}

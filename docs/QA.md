@@ -1,12 +1,12 @@
 # Plan de QA — Parroquiapp Fase 0
 
 Cómo verificar que la demo cumple lo especificado. Tres niveles: automático, manual y de seguridad.
-Estado al 02-12-2026: **546 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
+Estado al 02-12-2026: **578 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
 
 ## 1. Automático (cada cambio)
 
 ```bash
-docker compose exec web pytest                  # 546 pruebas
+docker compose exec web pytest                  # 578 pruebas
 docker compose run --rm -v "$PWD":/app web sh -c 'ruff check . && ruff format --check . && bandit -q -r apps config -c pyproject.toml'
 docker compose run --rm web pip-audit -r requirements.txt
 scripts/check_deploy.sh                         # check --deploy con settings de producción
@@ -58,6 +58,7 @@ Ejecutar sobre la demo levantada (`scripts/publicar_demo.sh`). Marcar cada una.
 | CA-29 | Rechazar un registro sin motivo, y luego con motivo | Sin motivo no se anula; con motivo queda anulada, sale de las búsquedas y el motivo queda en el historial | ☐ |
 | CA-30 | Validar varios (casillas + «Confirmo que revisé») | Valida solo los marcados; sin la confirmación no hace nada | ☐ |
 | CA-31 | Inicio: dejar la pantalla abierta unos minutos | Se ven dos retratos de San Alberto; cada 3 minutos cambian por otros dos distintos (de ocho), con un desvanecido suave | ☐ |
+| CA-32 | Inicio: cuadro del clima bajo las imágenes (PC) o línea sobre la fecha (celular) | Temperatura, estado con su ícono, «Comuna - Región» y «Open-Meteo.com»; si el proveedor falla, el inicio sigue sin el cuadro | ☐ |
 | CA-19 | Menú → **Info** (abajo, sobre «Salir») | «Información importante» en café con soga; 4 toggles (Fiesta, Meditación, Evangelio, Oraciones); sin «leer más» | ☐ |
 | CA-20 | En Info, abrir los enlaces recomendados y de referencia | vatican.va, Aleteia, Código de Derecho Canónico y Catecismo abren en pestaña nueva | ☐ |
 | CA-18 | Dejar la sesión vencer y buscar | Lleva al login con la página entera (no lo mete dentro del panel) | ☐ |

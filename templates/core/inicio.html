@@ -24,9 +24,11 @@
           </p>
         </div>
       </div>
+      {% include "core/_clima.html" %}
     </div>
     <div class="col">
       <div class="card-body p-4">
+        <div class="d-md-none">{% include "core/_clima.html" with variante="movil" %}</div>
         <p class="text-secondary mb-1">Bienvenido/a, {{ user.first_name|default:user.username }}</p>
         <h1 id="titulo-lectura" class="h3 titulo-parroquia mb-1">{{ hoy|date:"l j \d\e F \d\e Y"|capfirst }}</h1>
         <hr class="filete-dorado">

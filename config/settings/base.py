@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "apps.sacramentos",
     "apps.certificados",
     "apps.liturgia",
+    "apps.clima",
 ]
 
 AUTH_USER_MODEL = "cuentas.Usuario"
@@ -150,6 +151,14 @@ LITURGIA_REINTENTO = 300  # segundos sin reintentar tras un fallo
 
 # Las etiquetas de mensajes se usan como clase de Bootstrap (alert-danger).
 MESSAGE_TAGS = {40: "danger"}
+
+# --- Clima actual (Open-Meteo.com) -------------------------------------------------
+CLIMA_HABILITADO = env.bool("CLIMA_HABILITADO", default=True)
+CLIMA_URL = "https://api.open-meteo.com/v1/forecast"
+CLIMA_GEOCODIFICACION_URL = "https://geocoding-api.open-meteo.com/v1/search"
+CLIMA_TIMEOUT = 4  # segundos
+CLIMA_TTL = 1800  # 30 minutos en caché
+CLIMA_REINTENTO = 300  # segundos sin reintentar tras un fallo
 
 # --- Internacionalización -----------------------------------------------------
 LANGUAGE_CODE = "es-cl"

@@ -356,3 +356,31 @@ Se restauró el afiche (sin la franja del logo) y el script rota solo `img.retra
   sin cortar palabras, y menos relleno.
 
 **Verificado:** 549 pruebas; capturas a 390 px del certificado y de las tarjetas.
+
+---
+
+## 02-12-2026 (noche) — Clima y ubicación de la parroquia en el inicio
+
+**Pedido del titular:** en el espacio en blanco bajo las imágenes, un visor de la temperatura (con ícono: soleado, nublado…) y la
+ubicación (comuna - región de Chile); indicar de qué página se extrae.
+
+**Qué se hizo**
+- App `clima`: temperatura actual, sensación, estado e ícono (código WMO → texto en español y ícono de Bootstrap Icons, de día y de noche).
+- Cuadro bajo las imágenes en PC y línea compacta sobre la fecha en celular. Se muestra «Comuna - Región» y la atribución «Open-Meteo.com».
+- `Parroquia` suma `region`, `latitud` y `longitud`; comando `configurar_clima` (geocodifica la comuna y guarda las coordenadas).
+
+**Fuente usada: Open-Meteo.com** (API de pronóstico y geocodificación; gratuita, sin clave ni registro; datos CC BY 4.0, exige atribución).
+Se eligió por no requerir clave y porque solo recibe coordenadas.
+
+**Decisiones**
+1. **«Geolocalización» = ubicación de la parroquia, no del visitante.** Pedir la ubicación al navegador requeriría permiso y enviar las
+   coordenadas de cada persona a un tercero; aquí solo sale la ubicación fija de la parroquia. Cada usuario ve el clima de su primera parroquia con ubicación.
+2. **Comuna provisoria: Recoleta, Región Metropolitana**, según un único directorio público (GCatholic). **Por confirmar con el titular.**
+3. Caché de 30 minutos y 5 minutos sin reintentar tras un fallo; si falla, el cuadro simplemente no aparece.
+4. Respuesta JSON validada (tipos y rangos); HTTPS obligatorio; sin datos personales en la consulta.
+
+**Límites a considerar**
+- El plan gratuito de Open-Meteo es para uso **no comercial**; si el producto pasa a ser comercial, hay que contratar su plan o cambiar de proveedor.
+- Son datos de modelo meteorológico (grilla), no de una estación en la comuna.
+
+**Verificado:** 578 pruebas; capturas en PC y a 390 px.

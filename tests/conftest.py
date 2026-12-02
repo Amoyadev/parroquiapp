@@ -11,3 +11,4 @@ def _hasher_rapido(settings):
 def _sin_red_externa(settings):
     """Ninguna prueba consulta el proveedor de lecturas; las de liturgia lo activan a propósito."""
     settings.LITURGIA_HABILITADA = False
+    settings.CLIMA_HABILITADO = False

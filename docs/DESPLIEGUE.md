@@ -113,6 +113,10 @@ predecible que combinar servicios gratuitos con restricciones distintas.
 ### Notas de operación (añadidas 02-12-2026)
 - **Salida a internet:** el servidor consulta `feed.evangelizo.org` (HTTPS) una vez al día para la lectura del día;
   no envía ningún dato del sistema. Si el firewall bloquea la salida, el inicio funciona sin la lectura.
+- **Clima del inicio:** el servidor consulta `api.open-meteo.com` (HTTPS, una vez cada 30 minutos por parroquia) con las
+  **coordenadas de la parroquia**; no envía ningún dato de personas. La ubicación se fija por parroquia con
+  `… exec web python manage.py configurar_clima --parroquia SAS --comuna Recoleta --region "Región Metropolitana"`
+  (usa el geocodificador de Open-Meteo). `CLIMA_HABILITADO=False` apaga la consulta.
 - **Variables:** `MODO_DEMO` (por defecto `True`) marca lo ingresado como demostración y rotula los certificados;
   poner `False` solo al pasar a datos reales. `LITURGIA_HABILITADA=False` apaga la consulta externa.
 - **Archivos estáticos con huella:** tras actualizar, los navegadores y Cloudflare piden el archivo nuevo solos.
