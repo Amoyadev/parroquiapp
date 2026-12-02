@@ -86,3 +86,26 @@ def test_sin_html_inline(client):
     html = client.get("/").content.decode() + client.get("/login/").content.decode()
     assert "style=" not in html and "onclick=" not in html
     assert "<script>" not in html
+
+
+@pytest.mark.django_db
+def test_htmx_sin_sesion_redirige_a_pagina_completa_y_no_inserta_el_login(client):
+    """Sesión vencida durante una búsqueda parcial: HX-Redirect, nunca el login dentro del panel."""
+    r = client.get("/bautizos/?q=moya", headers={"HX-Request": "true"})
+    assert r.status_code == 200 and r.content == b""
+    assert r["HX-Redirect"].startswith("/login/?next=/bautizos/")
+    assert "<form" not in r.content.decode()
+
+
+@pytest.mark.django_db
+def test_htmx_con_sesion_vencida_tambien_redirige(client):
+    client.force_login(UsuarioFactory(username="ana"))
+    client.logout()
+    r = client.get("/matrimonio/?q=moya", headers={"HX-Request": "true"})
+    assert r["HX-Redirect"].startswith("/login/?next=/matrimonio/")
+
+
+@pytest.mark.django_db
+def test_sin_htmx_sigue_siendo_302(client):
+    r = client.get("/bautizos/?q=moya")
+    assert r.status_code == 302 and "HX-Redirect" not in r

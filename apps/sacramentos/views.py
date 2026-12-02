@@ -104,6 +104,10 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
 
     def _responder(self, request, contexto, status=200):
         es_htmx = request.headers.get("HX-Request") == "true"
+        if es_htmx:
+            # HTMX no muestra las respuestas 4xx; el aviso (p. ej. límite de búsquedas)
+            # debe llegar con 200 para que se vea en el panel.
+            status = 200
         plantilla = "sacramentos/_panel.html" if es_htmx else "sacramentos/buscar.html"
         respuesta = render(request, plantilla, contexto, status=status)
         patch_vary_headers(respuesta, ["HX-Request"])

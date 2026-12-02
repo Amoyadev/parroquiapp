@@ -287,3 +287,12 @@ def test_ficha_inexistente_es_404_sin_registrar_denegacion(cliente):
 def test_ficha_anulada_no_se_muestra(cliente, parroquia):
     p = bautismo(parroquia, estado="ANULADA")
     assert cliente.get(reverse("ficha", args=[p.pk])).status_code == 404
+
+
+def test_limite_de_busquedas_se_muestra_tambien_en_htmx(cliente, settings):
+    """HTMX no pinta las respuestas 4xx: el aviso debe llegar con 200 para verse en el panel."""
+    settings.LIMITE_BUSQUEDAS_POR_MINUTO = 1
+    cliente.get(reverse("bautizos"), {"q": "perez"})
+    r = cliente.get(reverse("bautizos"), {"q": "perez"}, headers={"HX-Request": "true"})
+    assert r.status_code == 200 and "demasiadas búsquedas" in r.content.decode()
+    assert "<html" not in r.content.decode()

@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
+from django.http import HttpResponse
 
 
 class LoginRequeridoMiddleware:
@@ -10,7 +11,14 @@ class LoginRequeridoMiddleware:
 
     def __call__(self, request):
         if not request.user.is_authenticated and not self._es_publica(request.path):
-            return redirect_to_login(request.get_full_path(), settings.LOGIN_URL)
+            redireccion = redirect_to_login(request.get_full_path(), settings.LOGIN_URL)
+            if request.headers.get("HX-Request") == "true":
+                # Una petición parcial (HTMX) seguiría el 302 y pegaría la pantalla de login
+                # dentro de la página. HX-Redirect fuerza una navegación completa al login.
+                respuesta = HttpResponse(status=200)
+                respuesta["HX-Redirect"] = redireccion["Location"]
+                return respuesta
+            return redireccion
         return self.get_response(request)
 
     @staticmethod

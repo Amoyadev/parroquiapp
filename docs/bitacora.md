@@ -148,3 +148,23 @@ validez canónica de firma electrónica, acceso a ClaveÚnica).
 - La disponibilidad depende de que el equipo del titular esté encendido y Docker corriendo (`restart: unless-stopped`
   reinicia los contenedores al arrancar Docker). Para estar siempre arriba, pasar al VPS (`DESPLIEGUE.md` §3).
 - Whois Privacy del dominio estaba desactivado en DonDominio. **Pendiente** activarlo si es gratuito.
+
+---
+
+## 02-12-2026 (noche) — Corrección: sesión vencida durante una búsqueda parcial (HTMX)
+
+**Síntoma (reportado por el titular):** tras vencer/invalidarse la sesión, el buscador dejaba la navbar y la
+página en pantalla, pero el login aparecía **dentro** del panel de resultados.
+
+**Causa:** el middleware de login obligatorio respondía 302 al login también a las peticiones parciales de HTMX;
+HTMX sigue la redirección y pega el HTML del login en el panel (`#panel`).
+
+**Corrección:** si la petición trae `HX-Request` y no hay sesión, se responde 200 vacío con cabecera `HX-Redirect`
+(navegación completa a `/login/?next=…`). Las navegaciones normales siguen con 302.
+
+**Hallazgo relacionado (mismo origen):** HTMX 2 no pinta las respuestas 4xx. El aviso de límite de búsquedas
+(429) no se habría visto en el panel. Para HTMX ahora se devuelve 200 con el aviso; sin HTMX sigue en 429.
+
+**Pruebas:** 4 nuevas (198 en total). Verificado en la URL pública.
+**Lección:** toda respuesta que el cliente deba *mostrar* a una petición HTMX debe ser 2xx, y toda redirección
+debe ser `HX-Redirect`. Aplicar a cualquier vista nueva que se consuma con HTMX.
