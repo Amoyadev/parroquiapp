@@ -244,13 +244,39 @@ body {
 }
 /* El afiche de San Alberto va siempre arriba. Las dos miniaturas de abajo rotan entre ocho
    imágenes cada pocos minutos (static/js/retratos.js). */
+.retrato-figura {
+  position: relative;
+  margin: 0;
+}
 .retrato-principal {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 399 / 433;
   object-fit: cover;
-  object-position: center top;
+  object-position: center 12%;
+}
+/* Nombre y fecha sobre la imagen, con un degradado oscuro para que se lean. */
+.retrato-leyenda {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 0.75rem 0.6rem;
+  background: linear-gradient(to top, rgba(18, 22, 31, 0.9) 0%, rgba(18, 22, 31, 0) 100%);
+  color: #fff;
+  pointer-events: none;
+}
+.retrato-leyenda-nombre {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.retrato-leyenda-fecha {
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #e6cf9f;
 }
 .retratos-miniaturas {
   display: grid;

@@ -7,8 +7,14 @@
     <div class="col-md-3 col-xl-2 d-none d-md-block">
       <div class="retratos" tabindex="0" role="group" aria-label="Imágenes de San Alberto de Sicilia"
            aria-describedby="popup-san-alberto" data-rotar="{{ retratos_cada_ms|unlocalize }}">
-        <img class="retrato-principal" src="{% static 'img/parroquia/san-alberto-trapani.webp' %}"
-             alt="San Alberto de Trapani, sacerdote. 7 de agosto" width="399" height="433">
+        <figure class="retrato-figura">
+          <img class="retrato-principal" src="{% static 'img/parroquia/san-alberto-principal.webp' %}"
+               alt="San Alberto de Sicilia, sacerdote carmelita" width="460" height="547">
+          <figcaption class="retrato-leyenda">
+            <span class="retrato-leyenda-nombre">San Alberto de Sicilia</span>
+            <span class="retrato-leyenda-fecha">7 de agosto</span>
+          </figcaption>
+        </figure>
         <div class="retratos-miniaturas">
           {% for url in retratos_iniciales %}
             <div class="retrato-caja"><img class="retrato" src="{{ url }}" alt="" width="400" height="500"></div>

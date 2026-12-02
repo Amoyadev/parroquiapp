@@ -375,7 +375,7 @@ Se eligió por no requerir clave y porque solo recibe coordenadas.
 **Decisiones**
 1. **«Geolocalización» = ubicación de la parroquia, no del visitante.** Pedir la ubicación al navegador requeriría permiso y enviar las
    coordenadas de cada persona a un tercero; aquí solo sale la ubicación fija de la parroquia. Cada usuario ve el clima de su primera parroquia con ubicación.
-2. **Comuna provisoria: Recoleta, Región Metropolitana**, según un único directorio público (GCatholic). **Por confirmar con el titular.**
+2. **Comuna: Recoleta, Región Metropolitana**, según un directorio público (GCatholic). **Confirmada por el titular** (la demo es para esa parroquia).
 3. Caché de 30 minutos y 5 minutos sin reintentar tras un fallo; si falla, el cuadro simplemente no aparece.
 4. Respuesta JSON validada (tipos y rangos); HTTPS obligatorio; sin datos personales en la consulta.
 
@@ -384,3 +384,18 @@ Se eligió por no requerir clave y porque solo recibe coordenadas.
 - Son datos de modelo meteorológico (grilla), no de una estación en la comuna.
 
 **Verificado:** 578 pruebas; capturas en PC y a 390 px.
+
+---
+
+## 02-12-2026 (noche) — Nueva imagen principal de San Alberto
+
+**Pedido del titular:** reemplazar la imagen estática de arriba por otra (banner con el santo y su nombre en azul) y confirmar que la demo es para Recoleta.
+
+**Qué se hizo**
+- Se recortó del banner solo la pintura del santo (sin el panel azul con texto ni el escudo) a la proporción del espacio, y se le puso como leyenda, con la tipografía de la app,
+  «San Alberto de Sicilia · 7 de agosto» sobre un degradado oscuro. El afiche anterior (con marca del colegio Carmelitas) se retiró del repositorio.
+- **La nueva imagen principal es la misma pintura** que una de las ocho miniaturas (el carmelita con crucifijo): se sacó de la rotación para no repetirla.
+  Quedan **siete** miniaturas rotativas, de las que se muestran dos a la vez cada 3 minutos.
+- Ubicación del clima confirmada: Recoleta, Región Metropolitana.
+
+**Pendiente:** las imágenes provienen de la web; verificar autoría o reemplazar por fotos propias antes de uso oficial.
