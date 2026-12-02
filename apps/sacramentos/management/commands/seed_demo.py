@@ -176,7 +176,7 @@ class Command(BaseCommand):
                     self.style.WARNING("Ya existen datos demo; use --reset para regenerarlos.")
                 )
                 return
-            self.rng = random.Random(semilla)  # noqa: S311  (datos sintéticos)
+            self.rng = random.Random(semilla)  # noqa: S311  # nosec B311
             self._libros, self._contadores = {}, {}
             parroquias = self._parroquias()
             self._usuarios(parroquias, clave)

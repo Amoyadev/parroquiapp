@@ -27,3 +27,54 @@ Registro cronológico de decisiones, cambios y hallazgos. Lo más reciente al fi
 
 **Pendientes de definición** — ver `planProyecto.md` §17 (autorización diocesana, base legal,
 validez canónica de firma electrónica, acceso a ClaveÚnica).
+
+---
+
+## 02-12-2026 — Implementación de los Sprints 0, 1 y 2 e importador de bautizos
+
+**Qué se construyó**
+- **Sprint 0:** proyecto Django 5.2 (settings `base/dev/prod`, `django-environ`), usuario personalizado,
+  Dockerfile multi-stage (`python:3.13-slim`, usuario no-root), `docker-compose.yml` (`db`, `web`, `nginx`),
+  dependencias con hashes, Bootstrap 5.3.3 / Bootstrap Icons 1.11.3 / HTMX 2.0.4 vendorizados (verificados:
+  cabeceras de versión y tamaños reales), `/health/`, `ruff`/`pytest`/`bandit`/`pip-audit`.
+  `check --deploy` con `prod` sin observaciones (W021 silenciada a propósito: `SECURE_HSTS_PRELOAD=False` por spec).
+- **Sprint 1:** apps `cuentas`, `territorial`, `auditoria` (append-only a nivel de modelo y queryset; `REVOKE`
+  opcional por `AUDITORIA_ROL_BD_APP`); login con mensaje genérico, `django-axes` (5 intentos / 15 min),
+  validadores (mín. 12), sesión de 15 min; middleware de login obligatorio con lista blanca; grupos de roles
+  por migración de datos; navbar vertical y home.
+- **Sprint 2:** modelos sacramentales con herencia multitabla, índices trigram/btree (extensiones `pg_trgm` y
+  `unaccent` en la migración), utilidades de RUT y normalización de nombres, `visibles_para`, admin de solo
+  lectura (solo `dev`), permisos por rol, conteos del home y `seed_demo` (`--partidas`, `--reset`).
+- **Importador** `importar_bautizos` (ver README) con pruebas; carga de la muestra 1929-1930: 74 partidas.
+- Pruebas: RUT, nombres, alcance por parroquia, redirección de anónimos a login, bloqueo de axes,
+  auditoría inmutable, seed, importador (incluida la línea de continuación de la fila 3).
+
+**Decisiones**
+1. **`folio` opcional** (nullable/blank) porque los libros reales no siempre lo indican; la unicidad pasa de
+   `(libro, folio, numero_partida)` a **`(libro, numero_partida)`** (el número de partida es correlativo por
+   libro). Actualizado en `ESPECIFICACIONES_TECNICAS.md` §4.3.
+2. **Estado `BORRADOR` para lo importado:** ningún párroco validó esas transcripciones; `VALIDADA` sería
+   falso. Pasan a `VALIDADA` cuando el párroco las revise (Fase 1). Los conteos del home incluyen BORRADOR y
+   excluyen ANULADA.
+3. **Lo importado se marca `es_demo`** (igual que el seed) para poder limpiarlo con `seed_demo --reset`;
+   `creado_por` queda nulo y se audita un `CAMBIO_DATOS` solo con conteos. Una fila con error aborta toda la
+   importación (todo o nada).
+4. **Marca `es_demo`** agregada a Libro, Persona, Partida, Parroquia y Usuario (la spec solo la preveía en
+   `EmisionCertificado`). La parroquia SAS y la diócesis base son datos iniciales (migración), no demo.
+5. **Puertos:** nginx publicado en **8080** (libre en el equipo; 80/443 ya estaban ocupados). PostgreSQL no se
+   expone al host.
+6. **Login requerido por defecto también para el admin:** las rutas no públicas redirigen a `/login/`; el
+   admin se alcanza con la misma sesión (y `axes` protege un único formulario). `Libro 1` queda reservado para
+   el libro histórico; el seed numera desde el 2.
+7. El rol *Administrador del sistema* no recibe ningún permiso sobre datos sacramentales; el `admin` demo no
+   es superusuario ni tiene parroquias. `visibles_para` no hace excepciones para superusuarios.
+8. Dependencias: solo las de §1 (`pytest-django`, `factory-boy`, `ruff`, `pip-audit`, `bandit`, `django-otp`,
+   `qrcode` incluidas); sin Whitenoise, estáticos servidos por nginx.
+
+**Pendiente**
+- Sprint 3 (búsqueda, ficha, auditoría de búsquedas y límite por minuto), Sprint 4 (certificados, páginas de
+  error propias, matriz rol × URL, ZAP baseline).
+- `nginx/prod.conf` (TLS) sin probar: faltan dominio y certificados. Revisar `REVOKE` con un rol de BD distinto
+  del dueño en el despliegue real.
+- `django-otp` instalado pero sin exigir 2FA (Fase 1); `debe_cambiar_clave` aún sin flujo de cambio de clave.
+- Las partidas importadas deben revisarse por el párroco antes de pasar a `VALIDADA`.
