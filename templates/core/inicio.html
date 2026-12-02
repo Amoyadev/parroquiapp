@@ -5,8 +5,21 @@
 <section class="card tarjeta-bienvenida mb-4" aria-labelledby="titulo-lectura">
   <div class="row g-0">
     <div class="col-md-3 col-xl-2 d-none d-md-block">
-      <img class="bienvenida-imagen" src="{% static 'img/parroquia/san-alberto-pintura.webp' %}"
-           alt="San Alberto de Sicilia" width="526" height="831">
+      <div class="retratos" tabindex="0" aria-describedby="popup-san-alberto">
+        <img class="retrato-principal" src="{% static 'img/parroquia/san-alberto-pintura.webp' %}"
+             alt="San Alberto de Sicilia" width="526" height="831">
+        <img class="retrato-secundario" src="{% static 'img/parroquia/san-alberto-carmelita.webp' %}"
+             alt="" width="365" height="547">
+        <div id="popup-san-alberto" class="popup-santo" role="tooltip">
+          <p class="popup-santo-titulo">San Alberto de Sicilia</p>
+          <p class="popup-santo-texto">
+            San Alberto de Sicilia (también conocido como San Alberto de Trapani o Alberto degli Abbati)
+            fue un fraile y sacerdote carmelita nacido alrededor de 1240 en Trapani, Sicilia, y fallecido
+            en Mesina en 1306 o 1307. Es considerado el primer santo que recibió culto en la Orden de los
+            Carmelitas y su festividad se celebra el 7 de agosto.
+          </p>
+        </div>
+      </div>
     </div>
     <div class="col">
       <div class="card-body p-4">

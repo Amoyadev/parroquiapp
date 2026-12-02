@@ -96,3 +96,16 @@ def test_dispersar_fechas_solo_toca_demo_sin_texto_transcrito():
     assert Partida.objects.get(pk=sintetica.pk).creado_en < timezone.now()
     for p in (transcrita, real):
         assert Partida.objects.get(pk=p.pk).creado_en == antes[p.pk]
+
+
+def test_inicio_muestra_los_dos_retratos_y_la_resena_de_san_alberto(client):
+    client.force_login(UsuarioFactory())
+    html = client.get(reverse("inicio")).content.decode()
+    assert "san-alberto-pintura" in html and "san-alberto-carmelita" in html
+    assert (
+        'class="popup-santo" role="tooltip"' in html
+        and 'aria-describedby="popup-san-alberto"' in html
+    )
+    for dato in ("Alberto degli Abbati", "Trapani", "1306 o 1307", "7 de agosto", "primer santo"):
+        assert dato in html
+    assert "style=" not in html and "onmouseover" not in html  # solo CSS: compatible con la CSP
