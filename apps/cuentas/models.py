@@ -1,0 +1,15 @@
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+
+from apps.core.models import MarcaDemo, ModeloBase
+
+
+class Usuario(ModeloBase, MarcaDemo, AbstractUser):
+    """Usuario personalizado desde el primer commit (spec §2, §4.2)."""
+
+    rut = models.CharField(max_length=12, unique=True, null=True, blank=True)
+    debe_cambiar_clave = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "usuario"
+        verbose_name_plural = "usuarios"
