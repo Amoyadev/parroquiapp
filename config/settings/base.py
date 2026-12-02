@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "apps.cuentas",
     "apps.auditoria",
     "apps.sacramentos",
+    "apps.certificados",
 ]
 
 AUTH_USER_MODEL = "cuentas.Usuario"
@@ -129,6 +130,12 @@ CONTENT_SECURITY_POLICY = {
         "form-action": ["'self'"],
     }
 }
+
+# --- Límite de tasa de búsquedas por usuario (A06) ----------------------------
+LIMITE_BUSQUEDAS_POR_MINUTO = env.int("LIMITE_BUSQUEDAS_POR_MINUTO", default=30)
+
+# Mientras sea True, todo certificado se emite como DEMOSTRACIÓN (sin validez).
+CERTIFICADOS_ES_DEMO = env.bool("CERTIFICADOS_ES_DEMO", default=True)
 
 # --- Internacionalización -----------------------------------------------------
 LANGUAGE_CODE = "es-cl"

@@ -1,0 +1,96 @@
+"""Búsqueda de partidas por sacramento (spec §6.3, A05/A06).
+
+Solo ORM parametrizado. El término se interpreta como RUT si contiene dígitos
+y como nombre en caso contrario (comparación sin tildes ni mayúsculas, con
+tolerancia a errores de tipeo mediante trigramas de PostgreSQL).
+"""
+
+from django.contrib.postgres.search import TrigramSimilarity
+from django.db.models import Q
+from django.db.models.functions import Greatest
+
+from apps.core.rut import normalizar_rut, validar_rut
+from apps.core.texto import normalizar_nombre
+
+from .models import Partida, PartidaBautismo, PartidaConfirmacion, PartidaMatrimonio, TipoSacramento
+
+MODELO_POR_TIPO = {
+    TipoSacramento.BAUTISMO: PartidaBautismo,
+    TipoSacramento.CONFIRMACION: PartidaConfirmacion,
+    TipoSacramento.MATRIMONIO: PartidaMatrimonio,
+}
+
+MIN_CARACTERES = 3
+POR_PAGINA = 25
+
+
+class TerminoInvalido(ValueError):
+    """El término de búsqueda no es utilizable (mensaje apto para el usuario)."""
+
+
+def interpretar_termino(termino):
+    """Devuelve ("rut", "12345678-5") o ("nombre", "jose perez")."""
+    termino = (termino or "").strip()
+    if any(c.isdigit() for c in termino):
+        if not validar_rut(termino):
+            raise TerminoInvalido("RUT inválido: revise el número y el dígito verificador.")
+        return "rut", normalizar_rut(termino)
+    normalizado = normalizar_nombre(termino)
+    if len(normalizado.replace(" ", "")) < MIN_CARACTERES:
+        raise TerminoInvalido(f"Ingrese al menos {MIN_CARACTERES} letras o un RUT.")
+    return "nombre", normalizado
+
+
+# Las palabras cortas solo coinciden por contenido; la tolerancia a errores de tipeo
+# (similitud de trigramas por palabra) se aplica desde esta longitud.
+MIN_DIFUSA = 4
+
+
+def _coincide_nombre(campo, normalizado):
+    """Cada palabra del término debe aparecer en el nombre, exacta o aproximada."""
+    filtro = Q()
+    for token in normalizado.split():
+        condicion = Q(**{f"{campo}__contains": token})
+        if len(token) >= MIN_DIFUSA:
+            condicion |= Q(**{f"{campo}__trigram_word_similar": token})
+        filtro &= condicion
+    return filtro
+
+
+def buscar(usuario, tipo, termino, parroquia=None, anio_desde=None, anio_hasta=None):
+    """Partidas visibles para ``usuario`` que coinciden con ``termino``."""
+    clase = MODELO_POR_TIPO[tipo]
+    modo, valor = interpretar_termino(termino)
+
+    qs = (
+        clase.objects.visibles_para(usuario)
+        .exclude(estado=Partida.Estado.ANULADA)
+        .select_related("persona", "libro__parroquia")
+    )
+    campos = ["persona"]
+    if tipo == TipoSacramento.MATRIMONIO:
+        qs = qs.select_related("contrayente_1", "contrayente_2")
+        campos.append("contrayente_2")
+
+    if modo == "rut":
+        filtro = Q()
+        for campo in campos:
+            filtro |= Q(**{f"{campo}__rut": valor})
+        qs = qs.filter(filtro)
+    else:
+        filtro = Q()
+        for campo in campos:
+            filtro |= _coincide_nombre(f"{campo}__nombre_normalizado", valor)
+        similitudes = [TrigramSimilarity(f"{c}__nombre_normalizado", valor) for c in campos]
+        puntaje = similitudes[0] if len(similitudes) == 1 else Greatest(*similitudes)
+        qs = qs.filter(filtro).annotate(puntaje=puntaje)
+
+    if parroquia is not None:
+        qs = qs.filter(libro__parroquia=parroquia)
+    if anio_desde:
+        qs = qs.filter(fecha_sacramento__year__gte=anio_desde)
+    if anio_hasta:
+        qs = qs.filter(fecha_sacramento__year__lte=anio_hasta)
+
+    orden = ["-puntaje"] if modo == "nombre" else []
+    return qs.order_by(*orden, "fecha_sacramento", "libro__numero", "numero_partida")

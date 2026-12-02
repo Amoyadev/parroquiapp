@@ -1,0 +1,20 @@
+{% load static %}<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block titulo %}Parroquiapp{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <main class="pagina-serena text-center pt-5">
+    <img class="imagen-serena mb-3" src="{% static 'img/parroquia/san-alberto-detalle.webp' %}" alt="" width="443" height="691">
+    <h1 class="h3 titulo-parroquia mb-2">{% block encabezado %}{% endblock %}</h1>
+    <hr class="filete-dorado mx-auto">
+    <p class="text-secondary">{% block mensaje %}{% endblock %}</p>
+    <a class="btn btn-acento" href="/">Volver al inicio</a>
+  </main>
+</body>
+</html>

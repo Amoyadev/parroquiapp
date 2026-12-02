@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load l10n formato %}
+{% block titulo %}Ficha · {{ meta.titulo }} · Parroquiapp{% endblock %}
+{% block contenido %}
+<div class="encabezado-seccion">
+  <a class="text-decoration-none" href="{% url meta.nav %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ meta.titulo }}</a>
+</div>
+
+<div class="card ficha shadow-sm mt-3">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h1 class="h4 titulo-parroquia mb-1">
+          {% if partida.tipo_sacramento == "MATRIMONIO" %}
+            {{ partida.contrayente_1.nombre_completo }} y {{ partida.contrayente_2.nombre_completo }}
+          {% else %}
+            {{ partida.persona.nombre_completo }}
+          {% endif %}
+        </h1>
+        <div class="text-secondary">
+          Libro {{ partida.libro.numero|unlocalize }}
+          {% if partida.folio %}· Folio {{ partida.folio }}{% endif %}
+          · Partida N° {{ partida.numero_partida|unlocalize }}
+          · {{ partida.libro.parroquia.nombre }}
+        </div>
+        {% if partida.estado == "BORRADOR" %}
+          <span class="badge text-bg-light border mt-2">Transcripción sin validar por el párroco</span>
+        {% endif %}
+      </div>
+
+      {% if puede_emitir %}
+      <form method="post" action="{% url 'emitir' partida.pk %}" class="d-flex gap-2 align-items-end">
+        {% csrf_token %}
+        <div>
+          <label class="form-label small mb-1" for="motivo">Motivo</label>
+          <select class="form-select form-select-sm" id="motivo" name="motivo">
+            {% for valor, etiqueta in motivos %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-acento btn-sm">
+          <i class="bi bi-printer" aria-hidden="true"></i> Emitir certificado
+        </button>
+      </form>
+      {% endif %}
+    </div>
+    <hr class="filete-dorado">
+
+    <dl class="row ficha-datos mb-0">
+      {% if partida.tipo_sacramento == "MATRIMONIO" %}
+        <dt class="col-sm-3">Contrayente</dt>
+        <dd class="col-sm-9">{{ partida.contrayente_1.nombre_completo }} · RUT {{ partida.contrayente_1.rut|rut }}</dd>
+        <dt class="col-sm-3">Contrayente</dt>
+        <dd class="col-sm-9">{{ partida.contrayente_2.nombre_completo }} · RUT {{ partida.contrayente_2.rut|rut }}</dd>
+        <dt class="col-sm-3">Matrimonio</dt>
+        <dd class="col-sm-9">{{ partida.fecha_sacramento|date:"d-m-Y" }}</dd>
+      {% else %}
+        <dt class="col-sm-3">{{ meta.sujeto }}</dt>
+        <dd class="col-sm-9">{{ partida.persona.nombre_completo }}</dd>
+        <dt class="col-sm-3">RUT</dt>
+        <dd class="col-sm-9">{{ partida.persona.rut|rut }}</dd>
+        {% if partida.tipo_sacramento == "BAUTISMO" %}
+          <dt class="col-sm-3">Nacimiento</dt>
+          <dd class="col-sm-9">
+            {% if partida.fecha_nacimiento %}{{ partida.fecha_nacimiento|date:"d-m-Y" }}{% else %}—{% endif %}{% if partida.lugar_nacimiento %}, {{ partida.lugar_nacimiento }}{% endif %}
+          </dd>
+        {% endif %}
+        <dt class="col-sm-3">{{ meta.sacramento }}</dt>
+        <dd class="col-sm-9">{{ partida.fecha_sacramento|date:"d-m-Y" }}</dd>
+      {% endif %}
+
+      <dt class="col-sm-3">Ministro</dt>
+      <dd class="col-sm-9">{{ partida.ministro|default:"—" }}</dd>
+
+      {% if partida.tipo_sacramento == "CONFIRMACION" %}
+        {% if partida.obispo %}<dt class="col-sm-3">Obispo</dt><dd class="col-sm-9">{{ partida.obispo }}</dd>{% endif %}
+        {% if partida.parroquia_bautismo_declarada %}
+          <dt class="col-sm-3">Bautismo en</dt><dd class="col-sm-9">{{ partida.parroquia_bautismo_declarada }}</dd>
+        {% endif %}
+      {% endif %}
+
+      {% for etiqueta, personas in grupos %}
+        <dt class="col-sm-3">{{ etiqueta }}</dt>
+        <dd class="col-sm-9">{% for p in personas %}{{ p.nombre_texto }}{% if not forloop.last %} · {% endif %}{% endfor %}</dd>
+      {% endfor %}
+    </dl>
+
+    <h2 class="h6 mt-4 text-uppercase text-secondary">Notas marginales</h2>
+    {% if notas %}
+      <ul class="list-unstyled mb-0">
+        {% for n in notas %}
+          <li class="mb-1">
+            <i class="bi bi-dot" aria-hidden="true"></i>
+            {% if n.fecha %}<span class="text-secondary">{{ n.fecha|date:"d-m-Y" }}</span>{% endif %}
+            {{ n.texto }}
+            {% if n.partida_relacionada_id in relacionadas_visibles %}
+              <a href="{% url 'ficha' n.partida_relacionada_id %}">(ver partida)</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-secondary mb-0">Sin notas marginales.</p>
+    {% endif %}
+
+    {% if otros %}
+      <h2 class="h6 mt-4 text-uppercase text-secondary">Otros sacramentos de esta persona</h2>
+      <ul class="list-unstyled mb-0">
+        {% for o in otros %}
+          <li><a href="{% url 'ficha' o.pk %}">{{ o.get_tipo_sacramento_display }}</a>
+            <span class="text-secondary">· {{ o.fecha_sacramento|date:"d-m-Y" }} · Libro {{ o.libro.numero|unlocalize }}, partida {{ o.numero_partida|unlocalize }}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

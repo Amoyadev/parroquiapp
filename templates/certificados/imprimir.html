@@ -1,0 +1,83 @@
+{% load static %}<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ c.titulo }} · {{ emision.folio_emision }}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/certificado.css' %}">
+</head>
+<body class="fondo-certificado">
+  <div class="barra-impresion no-imprimir">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'ficha' emision.partida_id %}">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a la ficha
+    </a>
+    <button type="button" class="btn btn-acento btn-sm" data-imprimir>
+      <i class="bi bi-printer" aria-hidden="true"></i> Imprimir
+    </button>
+  </div>
+  {% if not integridad_ok %}
+    <div class="alert alert-danger no-imprimir mx-auto" role="alert">
+      Alerta: el contenido de esta emisión no coincide con su código de integridad. No la utilice.
+    </div>
+  {% endif %}
+
+  <article class="hoja">
+    {% if emision.es_demo %}
+      <div class="marca-agua" aria-hidden="true">DOCUMENTO DE DEMOSTRACIÓN<br>SIN VALIDEZ</div>
+    {% endif %}
+
+    <header class="cert-encabezado">
+      <div class="cruz">{% include "core/_cruz.html" %}</div>
+      <div class="cert-diocesis">{{ c.diocesis }}</div>
+      <div class="cert-parroquia">{{ c.parroquia }}</div>
+      {% if c.comuna %}<div class="cert-comuna">{{ c.comuna }}</div>{% endif %}
+    </header>
+
+    <h1 class="cert-titulo">{{ c.titulo }}</h1>
+    <hr class="filete-dorado">
+
+    <p class="cert-texto">{{ c.texto }}</p>
+
+    <table class="cert-tabla">
+      <tbody>
+        {% for s in c.sujetos %}
+          <tr><th>{{ s.rol }}</th><td>{{ s.nombre }}{% if s.rut %} · RUT {{ s.rut }}{% endif %}</td></tr>
+        {% endfor %}
+        <tr><th>Fecha</th><td>{{ c.fecha_sacramento }}</td></tr>
+        <tr><th>Registro</th><td>{{ c.ubicacion }}</td></tr>
+        {% for etiqueta, valor in c.detalles %}
+          <tr><th>{{ etiqueta }}</th><td>{{ valor }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if c.notas %}
+      <div class="cert-notas">
+        <strong>Notas marginales</strong>
+        <ul>
+          {% for n in c.notas %}<li>{% if n.fecha %}{{ n.fecha }} · {% endif %}{{ n.texto }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    {% if c.advertencia %}<p class="cert-advertencia">{{ c.advertencia }}</p>{% endif %}
+
+    <footer class="cert-pie">
+      <div class="cert-firma">
+        <div class="cert-linea"></div>
+        <div>{{ c.parroco|default:"Párroco" }}</div>
+        <div class="cert-menor">Párroco · Firma y timbre</div>
+      </div>
+      <div class="cert-meta">
+        <div><strong>Folio de emisión:</strong> {{ emision.folio_emision }}</div>
+        <div>Emitido el {{ emision.emitido_en|date:"d-m-Y H:i" }} por {{ emision.emitido_por.get_full_name|default:emision.emitido_por.username }}</div>
+        <div class="cert-menor">Código de integridad: {{ emision.hash_contenido|slice:":16" }}</div>
+      </div>
+    </footer>
+  </article>
+  <script src="{% static 'js/imprimir.js' %}"></script>
+</body>
+</html>

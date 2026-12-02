@@ -65,3 +65,13 @@ class PartidaBautismoFactory(factory.django.DjangoModelFactory):
     numero_partida = factory.Sequence(lambda n: n + 1)
     fecha_sacramento = date(1990, 5, 1)
     persona = factory.SubFactory(PersonaFactory)
+
+
+def usuario_con_rol(rol, *parroquias, **kwargs):
+    """Usuario del grupo ``rol`` (los grupos los crea una migración de datos)."""
+    from django.contrib.auth.models import Group
+
+    usuario = UsuarioFactory(**kwargs)
+    usuario.groups.add(Group.objects.get(name=rol))
+    usuario.parroquias.add(*parroquias)
+    return usuario

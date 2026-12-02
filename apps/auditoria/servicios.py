@@ -1,5 +1,9 @@
 """Punto único para registrar eventos de auditoría."""
 
+from datetime import timedelta
+
+from django.utils import timezone
+
 from .models import EventoAuditoria
 
 
@@ -25,3 +29,11 @@ def registrar(tipo, request=None, usuario=None, objeto_tipo="", objeto_id="", de
         ip=ip_cliente(request),
         user_agent=(request.META.get("HTTP_USER_AGENT", "")[:300] if request is not None else ""),
     )
+
+
+def busquedas_recientes(usuario, segundos=60):
+    """Búsquedas registradas por el usuario en la última ventana (límite de tasa, A06)."""
+    desde = timezone.now() - timedelta(seconds=segundos)
+    return EventoAuditoria.objects.filter(
+        usuario=usuario, tipo=EventoAuditoria.Tipo.BUSQUEDA, creado_en__gte=desde
+    ).count()

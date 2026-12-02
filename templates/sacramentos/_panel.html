@@ -1,0 +1,64 @@
+{% load l10n formato %}
+{% if limite_alcanzado %}
+  <div class="alert alert-warning" role="alert">
+    Realizó demasiadas búsquedas en el último minuto. Espere unos segundos e intente de nuevo.
+  </div>
+{% elif form.errors %}
+  <div class="alert alert-danger" role="alert">
+    {% for campo, errores in form.errors.items %}{% for error in errores %}<div>{{ error }}</div>{% endfor %}{% endfor %}
+  </div>
+{% elif ejecutada %}
+  <p class="text-secondary mb-2">{{ total|unlocalize }} resultado{{ total|pluralize }}</p>
+  {% if total == 0 %}
+    <div class="alert alert-secondary" role="status">
+      No se encontraron partidas con ese dato. Pruebe con solo el apellido, o revise el RUT.
+    </div>
+  {% else %}
+    <div class="list-group shadow-sm">
+      {% for r in pagina %}
+        <a class="list-group-item list-group-item-action py-3" href="{% url 'ficha' r.pk %}">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+              {% if tipo == "MATRIMONIO" %}
+                <strong>{{ r.contrayente_1.nombre_completo }}</strong> y <strong>{{ r.contrayente_2.nombre_completo }}</strong>
+              {% else %}
+                <strong>{{ r.persona.nombre_completo }}</strong>
+              {% endif %}
+              {% if r.estado == "BORRADOR" %}<span class="badge text-bg-light border ms-1">Sin validar</span>{% endif %}
+              <div class="text-secondary small mt-1">
+                {{ meta.fecha }} {{ r.fecha_sacramento|date:"d-m-Y" }}
+                · Libro {{ r.libro.numero|unlocalize }}{% if r.folio %} · Folio {{ r.folio }}{% endif %}
+                · Partida N° {{ r.numero_partida|unlocalize }}
+                · {{ r.libro.parroquia.nombre }}
+              </div>
+            </div>
+            <div class="text-secondary text-nowrap">
+              {% if tipo != "MATRIMONIO" %}{{ r.persona.rut|rut }}{% endif %}
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if pagina.has_other_pages %}
+    <nav class="mt-3" aria-label="Páginas de resultados">
+      <ul class="pagination mb-0">
+        {% if pagina.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?{{ qs }}&page={{ pagina.previous_page_number|unlocalize }}"
+               hx-get="?{{ qs }}&page={{ pagina.previous_page_number|unlocalize }}" hx-target="#panel" hx-push-url="true">Anterior</a>
+          </li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
+        {% if pagina.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?{{ qs }}&page={{ pagina.next_page_number|unlocalize }}"
+               hx-get="?{{ qs }}&page={{ pagina.next_page_number|unlocalize }}" hx-target="#panel" hx-push-url="true">Siguiente</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  {% endif %}
+{% endif %}

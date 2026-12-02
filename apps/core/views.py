@@ -1,4 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.http import HttpResponse
 from django.views.decorators.cache import never_cache
@@ -33,17 +33,4 @@ class InicioView(LoginRequiredMixin, TemplateView):
                 ),
                 ("Matrimonios", base.filter(tipo_sacramento=TipoSacramento.MATRIMONIO).count()),
             ]
-        return contexto
-
-
-class ProximamenteView(LoginRequiredMixin, PermissionRequiredMixin, TemplateView):
-    """Destino provisional de los ítems de la navbar (Sprint 3 los reemplaza)."""
-
-    template_name = "core/proximamente.html"
-    permission_required = "sacramentos.view_partida"
-    sacramento = ""
-
-    def get_context_data(self, **kwargs):
-        contexto = super().get_context_data(**kwargs)
-        contexto["sacramento"] = self.sacramento
         return contexto
