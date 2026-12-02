@@ -242,20 +242,34 @@ body {
   outline: none;
   cursor: help;
 }
-/* Dos retratos del mismo tamaño; rotan entre ocho cada pocos minutos (static/js/retratos.js). */
+/* El afiche de San Alberto va siempre arriba. Las dos miniaturas de abajo rotan entre ocho
+   imágenes cada pocos minutos (static/js/retratos.js). */
+.retrato-principal {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 399 / 433;
+  object-fit: cover;
+  object-position: center top;
+}
+.retratos-miniaturas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  border-top: 3px solid var(--dorado);
+  background: #fff;
+}
 .retrato-caja {
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 1;
   overflow: hidden;
   background: #ece8e1;
-}
-.retrato-caja + .retrato-caja {
-  border-top: 3px solid var(--dorado);
 }
 .retrato {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 16%;
   transition: opacity 0.6s ease;
 }
 .retrato.desvaneciendo {
@@ -1131,4 +1145,19 @@ body {
   cursor: pointer;
   color: #8a2b35;
   font-weight: 600;
+}
+/* ---- Celular: tarjetas de cifras con la palabra completa ---- */
+@media (max-width: 575.98px) {
+  .tarjeta-conteo .card-body {
+    padding: 0.8rem 0.7rem;
+  }
+  .tarjeta-conteo .text-secondary {
+    font-size: 0.8rem;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: manual;
+  }
+  .tarjeta-conteo .cifra {
+    font-size: 1.7rem;
+  }
 }

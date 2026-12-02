@@ -7,9 +7,13 @@
     <div class="col-md-3 col-xl-2 d-none d-md-block">
       <div class="retratos" tabindex="0" role="group" aria-label="Imágenes de San Alberto de Sicilia"
            aria-describedby="popup-san-alberto" data-rotar="{{ retratos_cada_ms|unlocalize }}">
-        {% for url in retratos_iniciales %}
-          <div class="retrato-caja"><img class="retrato" src="{{ url }}" alt="" width="400" height="500"></div>
-        {% endfor %}
+        <img class="retrato-principal" src="{% static 'img/parroquia/san-alberto-trapani.webp' %}"
+             alt="San Alberto de Trapani, sacerdote. 7 de agosto" width="399" height="433">
+        <div class="retratos-miniaturas">
+          {% for url in retratos_iniciales %}
+            <div class="retrato-caja"><img class="retrato" src="{{ url }}" alt="" width="400" height="500"></div>
+          {% endfor %}
+        </div>
         <div id="popup-san-alberto" class="popup-santo" role="tooltip">
           <p class="popup-santo-titulo">San Alberto de Sicilia</p>
           <p class="popup-santo-texto">

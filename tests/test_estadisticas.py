@@ -102,6 +102,10 @@ def test_inicio_muestra_dos_retratos_la_resena_y_la_lista_para_rotar(client):
     client.force_login(UsuarioFactory())
     html = client.get(reverse("inicio")).content.decode()
     assert html.count('class="retrato"') == 2 and 'data-rotar="180000"' in html
+    assert (
+        'class="retrato-principal"' in html and "san-alberto-trapani" in html
+    )  # el afiche es fijo
+    assert html.index("san-alberto-trapani") < html.index('class="retrato"')
     assert 'id="retratos-datos"' in html and "js/retratos" in html
     assert (
         'class="popup-santo" role="tooltip"' in html

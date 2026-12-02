@@ -341,3 +341,18 @@ mostrando solo dos y cambiándolas al azar cada 3 minutos.
 
 **Derechos de las imágenes:** provienen de la web (estampas devocionales, una ilustración con el escudo del Carmelo, pinturas).
 No se verificó su autoría ni licencia, ni que cada una represente a San Alberto. Reemplazar por imágenes propias o con permiso antes de uso oficial.
+
+---
+
+## 02-12-2026 (noche) — Corrección: afiche fijo y solo las miniaturas rotan; ajustes para celular
+
+**Malentendido corregido:** el titular quería conservar la vista con el afiche de San Alberto de Trapani **fijo arriba** y las
+**dos miniaturas de abajo** como las únicas que rotan entre las ocho. Se había quitado el afiche y rotaban las dos imágenes principales.
+Se restauró el afiche (sin la franja del logo) y el script rota solo `img.retrato` (las miniaturas); el afiche no lleva esa clase.
+
+**Celular (reportado con capturas de un iPhone):**
+- El pie del certificado (firma y folio/emisión) se encimaba: ahora, en pantallas angostas, va en columna y la hoja usa menos relleno.
+- La tarjeta «Confirmaciones» partía la palabra («Confirmacion / es»): en celular las etiquetas de cifras usan letra más chica,
+  sin cortar palabras, y menos relleno.
+
+**Verificado:** 549 pruebas; capturas a 390 px del certificado y de las tarjetas.

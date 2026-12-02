@@ -123,6 +123,42 @@
   font-size: 0.75rem;
   color: #666;
 }
+/* Celular: el pie en columna (la firma y los datos de emisión no deben encimarse). */
+@media (max-width: 640px) {
+  .fondo-certificado {
+    padding: 0.5rem;
+  }
+  .hoja {
+    padding: 1.5rem 1.25rem;
+    min-height: 0;
+  }
+  .hoja > .marca-agua {
+    font-size: 1.5rem;
+    width: 100%;
+  }
+  .cert-titulo {
+    font-size: 1.2rem;
+    letter-spacing: 0.06em;
+  }
+  .cert-texto {
+    text-align: left;
+  }
+  .cert-tabla th {
+    width: 38%;
+  }
+  .cert-pie {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+    padding-top: 2rem;
+  }
+  .cert-firma {
+    min-width: 0;
+  }
+  .cert-meta {
+    text-align: left;
+  }
+}
 @page {
   size: A4;
   margin: 15mm;

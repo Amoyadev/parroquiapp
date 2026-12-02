@@ -55,3 +55,27 @@ def test_el_script_de_rotacion_es_seguro():
 def test_el_script_nunca_rota_mas_rapido_que_cada_30_segundos():
     js = (RAIZ / "static" / "js" / "retratos.js").read_text(encoding="utf-8")
     assert "Math.max(" in js and "30000" in js
+
+
+@pytest.mark.django_db
+def test_el_afiche_es_fijo_y_solo_rotan_las_miniaturas(client):
+    client.force_login(UsuarioFactory())
+    juntos = set()
+    for _ in range(12):
+        html = client.get(reverse("inicio")).content.decode()
+        assert "san-alberto-trapani" in html  # siempre el mismo afiche arriba
+        assert html.count('class="retrato-principal"') == 1
+        visibles = re.findall(r'class="retrato" src="([^"]+)"', html)
+        assert len(visibles) == 2 and all("trapani" not in v for v in visibles)
+        juntos.update(visibles)
+    assert len(juntos) > 2  # las miniaturas sí varían entre visitas
+
+
+def test_el_script_solo_toca_las_miniaturas():
+    js = (RAIZ / "static" / "js" / "retratos.js").read_text(encoding="utf-8")
+    assert 'img.retrato"' in js and "retrato-principal" not in js
+
+
+def test_el_certificado_tiene_reglas_para_celular():
+    css = (RAIZ / "static" / "css" / "certificado.css").read_text(encoding="utf-8")
+    assert "@media (max-width: 640px)" in css and "flex-direction: column" in css

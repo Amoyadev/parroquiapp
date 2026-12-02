@@ -1,4 +1,5 @@
-// Rotación de los retratos del inicio: se ven dos de ocho y cambian al azar cada pocos minutos.
+// Rotación de las dos miniaturas del inicio: se ven dos de ocho y cambian al azar cada pocos minutos.
+// El afiche principal es fijo (no lleva la clase "retrato").
 // Archivo externo (la CSP no permite JS en línea). Sin JavaScript se ven los dos del servidor.
 (function () {
   "use strict";
