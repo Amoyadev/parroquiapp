@@ -1,11 +1,14 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.http import HttpResponse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
 
-from apps.sacramentos.models import Partida, TipoSacramento
+from apps.liturgia.servicios import obtener_lectura
+
+from .estadisticas import registros_anadidos
 
 
 @require_GET
@@ -22,15 +25,8 @@ class InicioView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         usuario = self.request.user
+        contexto["hoy"] = timezone.localdate()
+        contexto["lectura"] = obtener_lectura(contexto["hoy"])
         if usuario.has_perm("sacramentos.view_partida"):
-            # Conteo siempre acotado al alcance del usuario; las anuladas no cuentan.
-            base = Partida.objects.visibles_para(usuario).exclude(estado=Partida.Estado.ANULADA)
-            contexto["conteos"] = [
-                ("Bautizos", base.filter(tipo_sacramento=TipoSacramento.BAUTISMO).count()),
-                (
-                    "Confirmaciones",
-                    base.filter(tipo_sacramento=TipoSacramento.CONFIRMACION).count(),
-                ),
-                ("Matrimonios", base.filter(tipo_sacramento=TipoSacramento.MATRIMONIO).count()),
-            ]
+            contexto["estadisticas"] = registros_anadidos(usuario)
         return contexto

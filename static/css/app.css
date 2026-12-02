@@ -275,3 +275,101 @@ body {
 .ficha-datos dd {
   margin-bottom: 0.6rem;
 }
+/* ---- Inicio: lectura del día ---- */
+.liturgico {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  color: var(--acento);
+}
+.extracto-evangelio {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--dorado);
+  background: #faf6ee;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+.extracto-evangelio footer {
+  font-size: 0.95rem;
+  color: #6c757d;
+  font-family: inherit;
+}
+.lectura-item {
+  border-top: 1px solid #e3e5e8;
+  padding: 0.55rem 0;
+}
+.lectura-item summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  font-size: 1.05rem;
+}
+.lectura-etiqueta {
+  font-weight: 600;
+  color: var(--carbon);
+}
+.lectura-cita {
+  color: #6c757d;
+}
+.lectura-titulo {
+  margin: 0.6rem 0 0.4rem;
+  font-weight: 600;
+}
+.texto-lectura {
+  white-space: pre-line;
+  line-height: 1.75;
+  font-size: 1.05rem;
+  max-width: 70ch;
+}
+.fuente-lectura {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: #8a9099;
+}
+/* ---- Inicio: estadísticas ---- */
+.titulo-seccion {
+  color: var(--carbon);
+}
+.tarjeta-total {
+  border-left-color: var(--dorado);
+}
+.cifra-total {
+  color: var(--carbon);
+}
+.tarjeta-grafico {
+  border: 0;
+  box-shadow: 0 1px 4px rgba(31, 35, 41, 0.1);
+}
+.grafico-barras {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.grafico-barras .grafico-base {
+  stroke: #ced4da;
+  stroke-width: 1;
+}
+.grafico-barras .barra {
+  fill: var(--acento);
+  opacity: 0.8;
+}
+.grafico-barras .barra-actual {
+  fill: var(--dorado);
+  opacity: 1;
+}
+.grafico-barras .barra-valor {
+  font-size: 13px;
+  font-weight: 600;
+  fill: #343a40;
+}
+.grafico-barras .barra-etiqueta {
+  font-size: 12px;
+  fill: #6c757d;
+}
+.grafico-barras .barra-etiqueta-actual {
+  font-weight: 700;
+  fill: #343a40;
+}

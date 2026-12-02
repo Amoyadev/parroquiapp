@@ -10,7 +10,7 @@ from django.db import transaction
 
 from apps.core.rut import calcular_dv
 from apps.cuentas.models import Usuario
-from apps.sacramentos.demo import borrar_datos_demo
+from apps.sacramentos.demo import borrar_datos_demo, dispersar_fechas_demo
 from apps.sacramentos.models import (
     Libro,
     NotaMarginal,
@@ -181,6 +181,7 @@ class Command(BaseCommand):
             parroquias = self._parroquias()
             self._usuarios(parroquias, clave)
             totales = self._generar(parroquias, partidas)
+            dispersar_fechas_demo(semilla)
         self.stdout.write(
             self.style.SUCCESS(
                 "Datos demo generados: " + ", ".join(f"{k}={v}" for k, v in totales.items())

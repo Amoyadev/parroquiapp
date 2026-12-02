@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.auditoria",
     "apps.sacramentos",
     "apps.certificados",
+    "apps.liturgia",
 ]
 
 AUTH_USER_MODEL = "cuentas.Usuario"
@@ -135,7 +136,14 @@ CONTENT_SECURITY_POLICY = {
 LIMITE_BUSQUEDAS_POR_MINUTO = env.int("LIMITE_BUSQUEDAS_POR_MINUTO", default=30)
 
 # Mientras sea True, todo certificado se emite como DEMOSTRACIÓN (sin validez).
-CERTIFICADOS_ES_DEMO = env.bool("CERTIFICADOS_ES_DEMO", default=True)
+MODO_DEMO = env.bool("MODO_DEMO", default=True)
+CERTIFICADOS_ES_DEMO = env.bool("CERTIFICADOS_ES_DEMO", default=MODO_DEMO)
+
+# --- Lectura del día (feed público de Evangelizo.org) --------------------------
+LITURGIA_HABILITADA = env.bool("LITURGIA_HABILITADA", default=True)
+LITURGIA_URL = "https://feed.evangelizo.org/v2/reader.php"
+LITURGIA_TIMEOUT = 4  # segundos
+LITURGIA_REINTENTO = 300  # segundos sin reintentar tras un fallo
 
 # --- Internacionalización -----------------------------------------------------
 LANGUAGE_CODE = "es-cl"

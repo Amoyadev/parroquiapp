@@ -1,0 +1,40 @@
+{# Lectura del día: texto plano del proveedor, siempre escapado por la plantilla. #}
+{% if lectura %}
+  <p class="liturgico mb-1">{{ lectura.titulo_liturgico }}</p>
+  {% if lectura.santo %}<p class="text-secondary mb-3">Santo del día: <strong>{{ lectura.santo }}</strong></p>{% endif %}
+
+  {% for l in lectura.lecturas %}{% if l.es_evangelio %}
+    <blockquote class="extracto-evangelio">
+      <p class="mb-1">&ldquo;{{ l.extracto }}&rdquo;</p>
+      <footer>{{ l.titulo }}</footer>
+    </blockquote>
+  {% endif %}{% endfor %}
+
+  <div class="lecturas">
+    {% for l in lectura.lecturas %}
+      <details class="lectura-item">
+        <summary>
+          <span class="lectura-etiqueta">{{ l.etiqueta }}</span>
+          <span class="lectura-cita">{{ l.cita|default:l.titulo }}</span>
+        </summary>
+        <p class="lectura-titulo">{{ l.titulo }}</p>
+        <div class="texto-lectura">{{ l.texto }}</div>
+      </details>
+    {% endfor %}
+    {% if lectura.reflexion.texto %}
+      <details class="lectura-item">
+        <summary>
+          <span class="lectura-etiqueta">Reflexión</span>
+          <span class="lectura-cita">{{ lectura.reflexion.titulo }}</span>
+        </summary>
+        <div class="texto-lectura">{{ lectura.reflexion.texto }}</div>
+        {% if lectura.reflexion.autor or lectura.reflexion.fuente %}
+          <p class="text-secondary small mb-0">{{ lectura.reflexion.autor }}{% if lectura.reflexion.fuente %} · {{ lectura.reflexion.fuente }}{% endif %}</p>
+        {% endif %}
+      </details>
+    {% endif %}
+  </div>
+  <p class="fuente-lectura mb-0">Textos: Evangelizo.org</p>
+{% else %}
+  <p class="text-secondary mb-0">La lectura del día no está disponible en este momento.</p>
+{% endif %}

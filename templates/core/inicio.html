@@ -2,31 +2,37 @@
 {% load static %}
 {% block titulo %}Inicio · Parroquiapp{% endblock %}
 {% block contenido %}
-<div class="card tarjeta-bienvenida mb-4">
+<section class="card tarjeta-bienvenida mb-4" aria-labelledby="titulo-lectura">
   <div class="row g-0">
-    <div class="col-sm-3 col-lg-2 d-none d-sm-block">
+    <div class="col-md-3 col-xl-2 d-none d-md-block">
       <img class="bienvenida-imagen" src="{% static 'img/parroquia/san-alberto-pintura.webp' %}"
            alt="San Alberto de Sicilia" width="526" height="831">
     </div>
     <div class="col">
       <div class="card-body p-4">
-        <h1 class="h3 titulo-parroquia mb-1">Bienvenido/a, {{ user.first_name|default:user.username }}.</h1>
+        <p class="text-secondary mb-1">Bienvenido/a, {{ user.first_name|default:user.username }}</p>
+        <h1 id="titulo-lectura" class="h3 titulo-parroquia mb-1">{{ hoy|date:"l j \d\e F \d\e Y"|capfirst }}</h1>
         <hr class="filete-dorado">
-        {% if perms.sacramentos.view_partida %}
-          <p class="text-secondary mb-0">Seleccione un registro en el panel izquierdo para buscar una partida.</p>
-        {% else %}
-          <p class="text-secondary mb-0">Su perfil administra cuentas y parroquias; no consulta datos sacramentales.</p>
-        {% endif %}
+        {% include "core/_lectura.html" %}
       </div>
     </div>
   </div>
-</div>
+</section>
 
-{% if conteos %}
-<div class="row g-3">
-  {% for etiqueta, cifra in conteos %}
-  <div class="col-12 col-md-4">
-    <div class="card tarjeta-conteo">
+{% if estadisticas %}
+<h2 class="h4 titulo-parroquia mb-3">Registros añadidos en total</h2>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card tarjeta-conteo tarjeta-total h-100">
+      <div class="card-body">
+        <div class="text-secondary">Todos los registros</div>
+        <div class="cifra cifra-total">{{ estadisticas.total }}</div>
+      </div>
+    </div>
+  </div>
+  {% for etiqueta, cifra in estadisticas.tipos %}
+  <div class="col-6 col-lg-3">
+    <div class="card tarjeta-conteo h-100">
       <div class="card-body">
         <div class="text-secondary">{{ etiqueta }}</div>
         <div class="cifra">{{ cifra }}</div>
@@ -35,5 +41,28 @@
   </div>
   {% endfor %}
 </div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card tarjeta-grafico h-100">
+      <div class="card-body">
+        <h2 class="h5 titulo-parroquia mb-0">Registros añadidos por mes</h2>
+        <p class="text-secondary mb-3">Este mes: <strong>{{ estadisticas.mes_actual }}</strong> · últimos 12 meses: {{ estadisticas.suma_meses }}</p>
+        {% include "core/_grafico_barras.html" with g=estadisticas.grafico_meses descripcion="Registros añadidos por mes, últimos 12 meses" %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card tarjeta-grafico h-100">
+      <div class="card-body">
+        <h2 class="h5 titulo-parroquia mb-0">Registros añadidos por semana</h2>
+        <p class="text-secondary mb-3">Esta semana: <strong>{{ estadisticas.semana_actual }}</strong> · últimas 8 semanas: {{ estadisticas.suma_semanas }}</p>
+        {% include "core/_grafico_barras.html" with g=estadisticas.grafico_semanas descripcion="Registros añadidos por semana, últimas 8 semanas" %}
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+  <p class="text-secondary">Su perfil administra cuentas y parroquias; no consulta datos sacramentales.</p>
 {% endif %}
 {% endblock %}

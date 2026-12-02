@@ -1,0 +1,12 @@
+{# Gráfico de barras en SVG (sin JS ni estilos en línea: compatible con la CSP). #}
+<svg class="grafico-barras" viewBox="0 0 {{ g.ancho_total }} {{ g.alto_total }}" role="img" aria-label="{{ descripcion }}">
+  <line class="grafico-base" x1="4" x2="{{ g.ancho_total }}" y1="{{ g.base }}" y2="{{ g.base }}"/>
+  {% for b in g.barras %}
+    <g>
+      <title>{{ b.etiqueta }}: {{ b.valor }}</title>
+      <rect class="barra{% if b.actual %} barra-actual{% endif %}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.ancho }}" height="{{ b.alto }}" rx="3"/>
+      <text class="barra-valor" x="{{ b.centro }}" y="{{ b.y|add:g.valor_y_ajuste }}" text-anchor="middle">{{ b.valor }}</text>
+      <text class="barra-etiqueta{% if b.actual %} barra-etiqueta-actual{% endif %}" x="{{ b.centro }}" y="{{ g.etiqueta_y }}" text-anchor="middle">{{ b.etiqueta }}</text>
+    </g>
+  {% endfor %}
+</svg>
