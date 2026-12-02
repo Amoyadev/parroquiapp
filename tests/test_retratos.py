@@ -11,8 +11,8 @@ from tests.factories import UsuarioFactory
 RAIZ = Path(__file__).resolve().parent.parent
 
 
-def test_son_siete_imagenes_que_existen_y_pesan_poco():
-    assert len(retratos.ARCHIVOS) == 7 and len(set(retratos.ARCHIVOS)) == 7
+def test_son_seis_imagenes_que_existen_y_pesan_poco():
+    assert len(retratos.ARCHIVOS) == 6 and len(set(retratos.ARCHIVOS)) == 6
     for archivo in retratos.ARCHIVOS:
         ruta = RAIZ / "static" / archivo
         assert ruta.exists() and ruta.read_bytes()[8:12] == b"WEBP"
@@ -25,7 +25,7 @@ def test_se_eligen_dos_distintas_y_con_variedad():
         a, b = retratos.elegir()
         assert a != b and a in retratos.todos() and b in retratos.todos()
         vistas.update((a, b))
-    assert len(vistas) == 7  # con 60 sorteos aparecen todas (probabilidad de fallar < 1e-6)
+    assert len(vistas) == 6  # con 60 sorteos aparecen todas (probabilidad de fallar < 1e-6)
 
 
 def test_la_rotacion_es_cada_tres_minutos():
@@ -33,7 +33,7 @@ def test_la_rotacion_es_cada_tres_minutos():
 
 
 @pytest.mark.django_db
-def test_el_inicio_trae_las_siete_en_json_y_dos_visibles(client):
+def test_el_inicio_trae_las_seis_en_json_y_dos_visibles(client):
     client.force_login(UsuarioFactory())
     html = client.get(reverse("inicio")).content.decode()
     lista = json.loads(
@@ -41,7 +41,7 @@ def test_el_inicio_trae_las_siete_en_json_y_dos_visibles(client):
             1
         )
     )
-    assert len(lista) == 7 and all(u.endswith(".webp") for u in lista)
+    assert len(lista) == 6 and all(u.endswith(".webp") for u in lista)
     visibles = re.findall(r'class="retrato" src="([^"]+)"', html)
     assert len(visibles) == 2 and set(visibles) <= set(lista)
 
