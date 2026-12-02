@@ -1,12 +1,12 @@
 # Plan de QA — Parroquiapp Fase 0
 
 Cómo verificar que la demo cumple lo especificado. Tres niveles: automático, manual y de seguridad.
-Estado al 02-12-2026: **335 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
+Estado al 02-12-2026: **357 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
 
 ## 1. Automático (cada cambio)
 
 ```bash
-docker compose exec web pytest                  # 335 pruebas
+docker compose exec web pytest                  # 357 pruebas
 docker compose run --rm -v "$PWD":/app web sh -c 'ruff check . && ruff format --check . && bandit -q -r apps config -c pyproject.toml'
 docker compose run --rm web pip-audit -r requirements.txt
 scripts/check_deploy.sh                         # check --deploy con settings de producción
@@ -47,6 +47,8 @@ Ejecutar sobre la demo levantada (`scripts/publicar_demo.sh`). Marcar cada una.
 | CA-15 | Guardar una partida repetida, una fecha futura y un RUT mal | Mensajes claros y campos en rojo; no se guarda | ☐ |
 | CA-16 | Descargar la plantilla, completarla y subirla (Libro N°) | Vista previa con conteos y tabla; «Guardar N registros» los crea como borrador | ☐ |
 | CA-17 | Subir una planilla con una fecha mal escrita | Indica la fila de Excel; no deja guardar nada | ☐ |
+| CA-19 | Menú → **Info** (abajo, sobre «Salir») | «Información importante» en café con soga; 4 toggles (Fiesta, Meditación, Evangelio, Oraciones); sin «leer más» | ☐ |
+| CA-20 | En Info, abrir los enlaces recomendados y de referencia | vatican.va, Aleteia, Código de Derecho Canónico y Catecismo abren en pestaña nueva | ☐ |
 | CA-18 | Dejar la sesión vencer y buscar | Lleva al login con la página entera (no lo mete dentro del panel) | ☐ |
 
 Pruebas de impresión (no automatizables): imprimir/guardar como PDF desde Chrome y Firefox en A4 y

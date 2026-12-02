@@ -7,6 +7,12 @@
   --texto-menu: #c4cad3;
   --ancho-nav: 88px;
   --dorado: #b08d57;
+  /* Sección Información: café de hábito y soga de monje */
+  --cafe: #6b4a2e;
+  --cafe-oscuro: #47301e;
+  --soga: #b39a6c;
+  --crema: #f6efe3;
+  --crema-borde: #e2d3b8;
 }
 
 body {
@@ -495,4 +501,225 @@ body {
   color: #6c757d;
   font-weight: 600;
   white-space: nowrap;
+}
+/* ---- Información importante (café de hábito, soga) ---- */
+.nav-vertical .nav-info.activo {
+  background: var(--cafe);
+  color: #fff;
+}
+.info-pagina {
+  max-width: 1180px;
+}
+.info-cabecera h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  color: var(--cafe-oscuro);
+  margin-bottom: 0.25rem;
+}
+.info-cabecera h1 .cruz {
+  color: var(--cafe);
+  font-size: 1.6rem;
+}
+.info-cabecera p {
+  color: #6b5a48;
+  font-size: 1.1rem;
+}
+.soga {
+  height: 7px;
+  max-width: 220px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(115deg, #b39a6c 0 5px, #8c7348 5px 9px);
+}
+.info-seccion {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  color: var(--cafe-oscuro);
+  margin: 1.75rem 0 1rem;
+}
+.info-celebramos {
+  position: relative;
+  overflow: hidden;
+  min-height: 340px;
+  /* Tamaño propio (no se estira con el panel de la derecha) y a la vista mientras se lee. */
+  position: sticky;
+  top: 1rem;
+  padding: 2rem;
+  border-radius: 0.75rem;
+  color: var(--crema);
+  background: linear-gradient(160deg, var(--cafe) 0%, var(--cafe-oscuro) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.info-celebramos-fondo {
+  position: absolute;
+  right: 1.5rem;
+  top: 0.5rem;
+  font-size: 13rem;
+  line-height: 1;
+  color: #fff;
+  opacity: 0.08;
+}
+.info-celebramos-pre {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+  color: #e6d6b8;
+  position: relative;
+}
+.info-celebramos h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.3rem;
+  line-height: 1.15;
+  margin: 0 0 0.75rem;
+  position: relative;
+}
+.info-celebramos-liturgico {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--soga);
+  position: relative;
+}
+.info-celebramos-otros {
+  font-size: 1rem;
+  color: #e6d6b8;
+  margin: 0;
+  position: relative;
+}
+.info-panel {
+  background: var(--crema);
+  border: 1px solid var(--crema-borde);
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.5rem 1rem;
+}
+.info-fecha {
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.75rem;
+  font-weight: 600;
+  color: var(--cafe-oscuro);
+}
+.info-fecha i {
+  color: var(--cafe);
+  margin-right: 0.25rem;
+}
+.info-toggle {
+  border-top: 1px solid var(--crema-borde);
+}
+.info-toggle > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.4rem;
+  color: var(--cafe-oscuro);
+}
+.info-toggle > summary::-webkit-details-marker,
+.info-oracion > summary::-webkit-details-marker {
+  display: none;
+}
+.info-toggle > summary i {
+  color: var(--cafe);
+  font-size: 1.1rem;
+  transition: transform 0.15s;
+}
+.info-toggle[open] > summary i {
+  transform: rotate(180deg);
+}
+.info-toggle > summary:hover {
+  color: var(--cafe);
+}
+.info-contenido {
+  padding: 0 0 1rem;
+}
+.info-subtitulo {
+  font-weight: 600;
+  color: var(--cafe-oscuro);
+  margin-bottom: 0.5rem;
+}
+.info-texto {
+  white-space: pre-line;
+  line-height: 1.75;
+  font-size: 1.05rem;
+  color: #3b3128;
+}
+.info-fuente,
+.info-atribucion {
+  font-size: 0.85rem;
+  color: #8a7a66;
+  margin: 0.5rem 0 0;
+}
+.info-vacio {
+  color: #8a7a66;
+  margin: 0;
+}
+.info-lista {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.7;
+  font-size: 1.05rem;
+}
+.info-oracion {
+  border-top: 1px dashed var(--crema-borde);
+  padding: 0.5rem 0;
+}
+.info-oracion > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--cafe);
+}
+.info-oracion > summary::before {
+  content: "+";
+  display: inline-block;
+  width: 1.2rem;
+  font-weight: 700;
+}
+.info-oracion[open] > summary::before {
+  content: "\2212";
+}
+.info-oracion .info-texto {
+  margin-top: 0.4rem;
+}
+.info-enlace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  height: 100%;
+  padding: 1.1rem 3rem 1.1rem 1.25rem;
+  background: #fff;
+  border: 1px solid var(--crema-borde);
+  border-left: 5px solid var(--soga);
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+.info-enlace:hover,
+.info-enlace:focus-visible {
+  background: var(--crema);
+  border-left-color: var(--cafe);
+}
+.info-enlace-nombre {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  color: var(--cafe-oscuro);
+}
+.info-enlace-dominio {
+  font-size: 0.9rem;
+  color: var(--cafe);
+}
+.info-enlace-texto {
+  font-size: 1rem;
+  color: #5c5044;
+}
+.info-enlace-icono {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  color: var(--cafe);
 }

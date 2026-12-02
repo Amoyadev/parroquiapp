@@ -11,4 +11,5 @@ urlpatterns = [
     path("", include("apps.core.urls")),
     path("", include("apps.sacramentos.urls")),
     path("", include("apps.certificados.urls")),
+    path("", include("apps.liturgia.urls")),
 ]

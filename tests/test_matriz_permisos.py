@@ -25,6 +25,7 @@ MATRIZ = {
     ("anadir_matrimonio", "get"): [403, 200, 200, 200],
     ("anadir_excel", "get"): [403, 200, 200, 200],
     ("anadir_excel_plantilla", "get"): [403, 200, 200, 200],
+    ("informacion", "get"): [200, 200, 200, 200],
 }
 
 

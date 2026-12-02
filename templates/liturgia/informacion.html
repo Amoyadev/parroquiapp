@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}Información importante · Parroquiapp{% endblock %}
+{% block contenido %}
+<div class="info-pagina">
+  <header class="info-cabecera">
+    <h1><span class="cruz">{% include "core/_cruz.html" %}</span> Información importante</h1>
+    <p class="mb-3">Lo que ocurre hoy en la Iglesia y las páginas recomendadas para consultar.</p>
+    <div class="soga" aria-hidden="true"></div>
+  </header>
+
+  <section class="mb-5" aria-labelledby="hoy-titulo">
+    <h2 id="hoy-titulo" class="info-seccion">Hoy en la Iglesia</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <article class="info-celebramos">
+          <span class="info-celebramos-fondo" aria-hidden="true">{% include "core/_cruz.html" %}</span>
+          <p class="info-celebramos-pre">{% if destacado %}Hoy celebramos a…{% else %}Hoy{% endif %}</p>
+          <h3>{% if destacado %}{{ destacado }}{% else %}{{ hoy|date:"l j \d\e F"|capfirst }}{% endif %}</h3>
+          {% if lectura.titulo_liturgico %}<p class="info-celebramos-liturgico">{{ lectura.titulo_liturgico }}</p>{% endif %}
+          {% if otros %}
+            <p class="info-celebramos-otros">También se recuerda a {{ otros|slice:":4"|join:", " }}{% if otros|length > 4 %} y otros{% endif %}.</p>
+          {% endif %}
+          {% if not lectura and not santos %}
+            <p class="info-celebramos-otros">La información del día no está disponible en este momento.</p>
+          {% endif %}
+        </article>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="info-panel">
+          <p class="info-fecha"><i class="bi bi-calendar3" aria-hidden="true"></i> {{ hoy|date:"l j F"|lower }}</p>
+
+          <details class="info-toggle" name="hoy">
+            <summary><span>Fiesta del día</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+            <div class="info-contenido">
+              {% if santos %}
+                <p class="mb-2">Santos y beatos que se recuerdan hoy:</p>
+                <ul class="info-lista">{% for s in santos %}<li>{{ s }}</li>{% endfor %}</ul>
+              {% else %}
+                <p class="info-vacio">No disponible en este momento.</p>
+              {% endif %}
+            </div>
+          </details>
+
+          <details class="info-toggle" name="hoy">
+            <summary><span>Meditación del día</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+            <div class="info-contenido">
+              {% if lectura.reflexion.texto %}
+                {% if lectura.reflexion.titulo %}<p class="info-subtitulo">{{ lectura.reflexion.titulo }}</p>{% endif %}
+                <div class="info-texto">{{ lectura.reflexion.texto }}</div>
+                {% if lectura.reflexion.autor or lectura.reflexion.fuente %}
+                  <p class="info-fuente">{{ lectura.reflexion.autor }}{% if lectura.reflexion.fuente %} · {{ lectura.reflexion.fuente }}{% endif %}</p>
+                {% endif %}
+              {% else %}
+                <p class="info-vacio">No disponible en este momento.</p>
+              {% endif %}
+            </div>
+          </details>
+
+          <details class="info-toggle" name="hoy">
+            <summary><span>Evangelio del día</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+            <div class="info-contenido">
+              {% if evangelio %}
+                <p class="info-subtitulo">{{ evangelio.titulo }}</p>
+                <div class="info-texto">{{ evangelio.texto }}</div>
+              {% else %}
+                <p class="info-vacio">No disponible en este momento.</p>
+              {% endif %}
+            </div>
+          </details>
+
+          <details class="info-toggle" name="hoy">
+            <summary><span>Oraciones del día</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+            <div class="info-contenido">
+              {% for o in oraciones %}
+                <details class="info-oracion">
+                  <summary>{{ o.nombre }}</summary>
+                  <div class="info-texto">{{ o.texto }}</div>
+                </details>
+              {% endfor %}
+            </div>
+          </details>
+
+          {% if lectura or santos %}<p class="info-atribucion">Santos, evangelio y meditación: Evangelizo.org</p>{% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-5" aria-labelledby="enlaces-titulo">
+    <h2 id="enlaces-titulo" class="info-seccion">Enlaces recomendados</h2>
+    <div class="row g-3">
+      {% for f in fuentes %}
+      <div class="col-md-6">
+        <a class="info-enlace" href="{{ f.url }}" target="_blank" rel="noopener noreferrer">
+          <span class="info-enlace-nombre">{{ f.nombre }}</span>
+          <span class="info-enlace-dominio">{{ f.dominio }}</span>
+          <span class="info-enlace-texto">{{ f.descripcion }}</span>
+          <i class="bi bi-box-arrow-up-right info-enlace-icono" aria-label="Se abre en una pestaña nueva"></i>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="mb-4" aria-labelledby="ref-titulo">
+    <h2 id="ref-titulo" class="info-seccion">Documentos de referencia en vatican.va</h2>
+    <div class="row g-3">
+      {% for r in referencias %}
+      <div class="col-md-6">
+        <a class="info-enlace" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">
+          <span class="info-enlace-nombre">{{ r.nombre }}</span>
+          <span class="info-enlace-dominio">{{ r.dominio }}</span>
+          <span class="info-enlace-texto">{{ r.descripcion }}</span>
+          <i class="bi bi-box-arrow-up-right info-enlace-icono" aria-label="Se abre en una pestaña nueva"></i>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

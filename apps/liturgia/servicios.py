@@ -39,8 +39,8 @@ class FeedNoDisponible(Exception):
     """El proveedor no respondió o devolvió algo inutilizable."""
 
 
-def _descargar(fecha):
-    url = f"{settings.LITURGIA_URL}?date={fecha:%Y%m%d}&lang=SP&type=xml"
+def _descargar(fecha, tipo="xml"):
+    url = f"{settings.LITURGIA_URL}?date={fecha:%Y%m%d}&lang=SP&type={tipo}"
     if not url.startswith("https://"):
         raise FeedNoDisponible("la URL del proveedor debe ser https")
     peticion = urllib.request.Request(url, headers={"User-Agent": "Parroquiapp/0.1"})  # noqa: S310
@@ -108,6 +108,55 @@ def parsear(xml):
             "texto": campo("comment"),
         },
     }
+
+
+_NOMBRE_SANTO = re.compile(r">([^<>]{2,160})</a>")
+
+
+def parsear_santos(html_bruto):
+    """HTML con un enlace por santo -> lista de nombres en texto plano, sin repetidos."""
+    texto = (
+        html_bruto.decode("utf-8", errors="replace")
+        if isinstance(html_bruto, bytes)
+        else html_bruto
+    )
+    nombres = []
+    for crudo in _NOMBRE_SANTO.findall(texto):
+        nombre = limpiar(crudo).rstrip("*").strip()
+        if nombre and nombre not in nombres:
+            nombres.append(nombre)
+    return nombres[:15]
+
+
+def obtener_santos(fecha=None):
+    """Santos y beatos del día (lista de nombres; vacía si no están disponibles).
+
+    Se pide aparte de la lectura: solo cuando alguien abre la pantalla de información.
+    """
+    if not settings.LITURGIA_HABILITADA:
+        return []
+    fecha = fecha or timezone.localdate()
+    clave = f"liturgia:santos:{fecha:%Y%m%d}"
+    registro = LecturaDia.objects.filter(fecha=fecha).first()
+    if registro and registro.santos is not None:
+        return registro.santos
+    en_cache = cache.get(clave)
+    if en_cache is not None:
+        return en_cache
+    if cache.get(CLAVE_FALLO):
+        return []
+    try:
+        santos = parsear_santos(_descargar(fecha, "saint"))
+    except (OSError, urllib.error.URLError, FeedNoDisponible):
+        logger.warning("No se pudo obtener los santos del día %s", fecha)
+        cache.set(CLAVE_FALLO, True, settings.LITURGIA_REINTENTO)
+        return []
+    if registro:
+        registro.santos = santos
+        registro.save(update_fields=["santos"])
+    else:
+        cache.set(clave, santos, 3600)
+    return santos
 
 
 def obtener_lectura(fecha=None):

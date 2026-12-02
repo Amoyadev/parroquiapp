@@ -215,3 +215,36 @@ mes y por semana); una pantalla para agregar registros y cargar datos masivos de
 - Confirmaciones y matrimonios por Excel; pantalla del párroco para validar borradores.
 - Confirmar con Evangelizo.org las condiciones de reutilización de sus textos.
 - Probar en navegadores de personas reales (tamaños de letra y flujo) antes de mostrarlo a la parroquia.
+
+---
+
+## 02-12-2026 (mañana) — Sección «Información importante» (café y soga) con toggles y enlaces recomendados
+
+**Pedido del titular:** una sección de anexos / información importante con el estilo de es.aleteia.org
+(«Oración del día»), todo con toggles, sin «leer más», en un café de hábito/soga de monje en vez del burdeos;
+vatican.va y Aleteia como páginas recomendadas.
+
+**Qué se hizo**
+- Botón **Info** en el menú (abajo, sobre «Salir»), visible para todos los perfiles; al estar activo se pinta café.
+- Pantalla `/informacion/`: tarjeta «Hoy celebramos a…» + panel con la fecha y 4 toggles
+  (Fiesta del día, Meditación del día, Evangelio del día, Oraciones del día). «Enlaces recomendados»
+  (vatican.va y es.aleteia.org) y «Documentos de referencia en vatican.va» (Código de Derecho Canónico y Catecismo).
+- Paleta propia de la sección: `--cafe #6b4a2e`, `--cafe-oscuro #47301e`, `--soga #b39a6c`, `--crema #f6efe3`;
+  la soga es un separador de rayas diagonales hecho solo con CSS. El resto de la app conserva el burdeos.
+
+**Decisiones**
+1. **No se copia contenido de Aleteia.** Se toma su *estilo* (estructura y jerarquía), y Aleteia queda como enlace
+   recomendado. Los textos vienen de Evangelizo.org (evangelio, meditación, santos), como en el inicio.
+2. **«Fiesta del día»** muestra los santos y beatos del día: el campo «fiesta» del proveedor llega vacío (probado
+   para el 2 y el 8 de diciembre). El destacado es el santo principal que informa el proveedor
+   (hoy «San Habacuc (A.T.)»); Aleteia destaca a Santa Bibiana, que sí figura en la lista.
+3. **«Oraciones del día»:** el proveedor no las ofrece; se incluyeron oraciones tradicionales de uso común
+   (Padre nuestro, Ave María, Gloria, Ángelus, Salve). Verificar la redacción con el párroco.
+4. **Toggles con `<details>`** (sin JavaScript); el atributo `name` los hace excluyentes en navegadores recientes.
+5. Los santos se piden aparte de la lectura y solo al abrir esta pantalla; se guardan con la lectura del día.
+6. Enlaces externos con `target="_blank" rel="noopener noreferrer"`. Todas las URL de vatican.va se verificaron (HTTP 200);
+   la del Catecismo era `archive/catechism_sp/index_sp.html` (la primera que probé daba 404).
+7. Sin imagen del santo: no se enlazan imágenes de terceros (CSP `img-src 'self'` y derechos de autor).
+
+**Verificado:** 357 pruebas en verde; `ruff`, `bandit` limpios. Se corrigió que, con un toggle abierto, la tarjeta
+café se estiraba como bloque vacío (ahora tiene tamaño propio y queda fija a la vista).

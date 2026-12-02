@@ -6,6 +6,7 @@ class LecturaDia(models.Model):
 
     fecha = models.DateField(unique=True)
     datos = models.JSONField()
+    santos = models.JSONField(null=True, blank=True)  # nombres; se pide aparte de la lectura
     obtenido_en = models.DateTimeField(auto_now_add=True)
 
     class Meta:
