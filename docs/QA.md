@@ -1,12 +1,12 @@
 # Plan de QA — Parroquiapp Fase 0
 
 Cómo verificar que la demo cumple lo especificado. Tres niveles: automático, manual y de seguridad.
-Estado al 02-12-2026: **194 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
+Estado al 02-12-2026: **335 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
 
 ## 1. Automático (cada cambio)
 
 ```bash
-docker compose exec web pytest                  # 194 pruebas
+docker compose exec web pytest                  # 335 pruebas
 docker compose run --rm -v "$PWD":/app web sh -c 'ruff check . && ruff format --check . && bandit -q -r apps config -c pyproject.toml'
 docker compose run --rm web pip-audit -r requirements.txt
 scripts/check_deploy.sh                         # check --deploy con settings de producción
@@ -40,6 +40,14 @@ Ejecutar sobre la demo levantada (`scripts/publicar_demo.sh`). Marcar cada una.
 | CA-8 | Esperar 15 min sin actividad | Vuelve al login | ☐ |
 | CA-9 | Clonar el repo en otro equipo y correr `scripts/publicar_demo.sh` | Demo funcionando | ☐ |
 | CA-10 | Revisar cabeceras (ver 3) | HSTS, CSP, X-Frame-Options, cookies seguras | ☐ |
+| CA-11 | Abrir el inicio | Fecha de hoy, título litúrgico, santo, evangelio destacado con su cita; lecturas y reflexión se despliegan al hacer clic | ☐ |
+| CA-12 | Mirar «Registros añadidos» | Total y por sacramento; gráficos por mes (12) y por semana (8); el mes/semana actual en dorado | ☐ |
+| CA-13 | Menú lateral | Las 3 consultas intactas y, separado, el botón dorado **Añadir** (solo párroco, secretaría y digitador) | ☐ |
+| CA-14 | Añadir → Un bautizo; guardar con datos válidos | Va a la ficha con aviso «se guardó como borrador»; aparece en la búsqueda y suma en los gráficos | ☐ |
+| CA-15 | Guardar una partida repetida, una fecha futura y un RUT mal | Mensajes claros y campos en rojo; no se guarda | ☐ |
+| CA-16 | Descargar la plantilla, completarla y subirla (Libro N°) | Vista previa con conteos y tabla; «Guardar N registros» los crea como borrador | ☐ |
+| CA-17 | Subir una planilla con una fecha mal escrita | Indica la fila de Excel; no deja guardar nada | ☐ |
+| CA-18 | Dejar la sesión vencer y buscar | Lleva al login con la página entera (no lo mete dentro del panel) | ☐ |
 
 Pruebas de impresión (no automatizables): imprimir/guardar como PDF desde Chrome y Firefox en A4 y
 Carta; verificar que la hoja cabe en una página, que no salen la barra de botones ni la navbar y que la
@@ -63,6 +71,13 @@ curl -sI -H 'X-Forwarded-Proto: https' http://127.0.0.1:8081/login/ | grep -iE '
 | `REVOKE UPDATE/DELETE` sobre la auditoría con un rol de BD distinto del dueño | Definir `AUDITORIA_ROL_BD_APP` en el despliegue real | ☐ sin verificar |
 
 ## 4. Deuda técnica conocida (candidata a refactor)
+
+- **Lectura del día:** depende de `feed.evangelizo.org`. Sus condiciones de reutilización no están publicadas;
+  confirmar con Evangelizo.org antes de un uso más allá de la demo. Si cae, el inicio sigue funcionando sin ella.
+- **Carga masiva:** solo bautizos. Confirmaciones y matrimonios requieren decidir cómo enlazar a la persona.
+- **Registrar y cargar:** todo entra como borrador; falta la pantalla del párroco para validar.
+- **«Registros añadidos»** se mide por fecha de ingreso al sistema. Las partidas demo tienen fechas repartidas
+  artificialmente en el último año (`dispersar_fechas_demo`) para que los gráficos tengan forma.
 
 - **Límite de búsquedas** cuenta eventos de auditoría en la base: correcto y consistente entre workers, pero
   agrega una consulta por búsqueda. Si molesta, pasar a caché (Redis) en Fase 1.

@@ -168,3 +168,50 @@ HTMX sigue la redirección y pega el HTML del login en el panel (`#panel`).
 **Pruebas:** 4 nuevas (198 en total). Verificado en la URL pública.
 **Lección:** toda respuesta que el cliente deba *mostrar* a una petición HTMX debe ser 2xx, y toda redirección
 debe ser `HX-Redirect`. Aplicar a cualquier vista nueva que se consuma con HTMX.
+
+---
+
+## 02-12-2026 (madrugada) — Inicio con lectura del día y estadísticas, sección Añadir y carga desde Excel
+
+**Pedido del titular:** reemplazar el texto vacío del inicio por la lectura del día y «registros añadidos» (total, por
+mes y por semana); una pantalla para agregar registros y cargar datos masivos desde Excel; el menú debe sumar
+«Añadir» sin cambiar lo que ya estaba, claro para personas de 40 a 50 años.
+
+**Qué se hizo**
+- **Inicio:** fecha, título litúrgico, santo, evangelio destacado y lecturas/salmo/reflexión desplegables
+  (app `liturgia`, feed de Evangelizo.org). Debajo, «Registros añadidos en total / por mes / por semana» con
+  gráficos SVG (compatibles con la CSP). Acotado al alcance del usuario.
+- **Menú:** las tres consultas intactas; separador fino y botón dorado **Añadir** (solo con permiso de crear).
+- **Añadir:** pantalla con tarjetas grandes; formularios de bautizo, confirmación y matrimonio por secciones,
+  con «(opcional)» explícito, letra más grande y errores claros. Todo entra como **borrador**.
+- **Excel (solo bautizos):** plantilla descargable → subir → vista previa → confirmar. Todo o nada.
+- **Estáticos con huella** en producción y sin caché en desarrollo (los cambios no se veían por la caché de 1 h).
+
+**Decisiones**
+1. **Fuente de la lectura:** `feed.evangelizo.org` (XML, español). Se guarda una copia por día; un fallo no rompe
+   el inicio. **Términos de reutilización no confirmados** (ver `QA.md` §4); se muestra «Textos: Evangelizo.org».
+2. **«Versículo»:** se interpretó como el evangelio del día con su cita bíblica, mostrando sus primeras frases
+   destacadas. No hay un «versículo del día» suelto en la fuente.
+3. **«Registros añadidos» = fecha de ingreso al sistema** (`creado_en`), no la fecha del sacramento. Para que los
+   gráficos de la demo tengan forma, las fechas de ingreso de las partidas sintéticas se reparten en el último año
+   (`dispersar_fechas_demo`); lo cargado desde la planilla real conserva su fecha verdadera.
+4. **Un solo botón «Añadir»** en el menú, que lleva a una pantalla con las opciones; así el menú no crece.
+5. **Excel con vista previa y confirmación**, y bloqueo total si hay errores: evita cargas a medias en libros
+   que son registros históricos.
+6. **Seguridad del Excel:** solo `.xlsx` (no `.xlsm`), 2 MB, 2.000 filas, revisión del ZIP antes de abrir
+   (bomba de descompresión, macros), `defusedxml` (entidades XML), fórmulas no se ejecutan, texto sin caracteres
+   de control. La carga solo la ve quien la subió y se vacía al aplicar o cancelar.
+7. **Dependencias nuevas:** `openpyxl` (+`et-xmlfile`) para leer/escribir .xlsx y `defusedxml` para leerlo
+   de forma segura; ambas con hash en `requirements.txt`.
+8. `limpiar_texto` trataba el número 0 como vacío: corregido (lo detectó una prueba).
+
+**Verificado**
+- 335 pruebas en verde, `ruff`, `bandit` y `pip-audit` limpios.
+- Excel con la tabla real de 74 bautizos: 74 filas leídas, 74 nuevas; con dos errores indica las filas de Excel exactas.
+- Público: inicio con lectura y gráficos, las pantallas de Añadir, plantilla, subida y cancelación; un registro de
+  prueba por formulario (borrado después).
+
+**Pendiente**
+- Confirmaciones y matrimonios por Excel; pantalla del párroco para validar borradores.
+- Confirmar con Evangelizo.org las condiciones de reutilización de sus textos.
+- Probar en navegadores de personas reales (tamaños de letra y flujo) antes de mostrarlo a la parroquia.

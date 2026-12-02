@@ -110,6 +110,15 @@ predecible que combinar servicios gratuitos con restricciones distintas.
 
 `…` = `docker compose -p parroquiapp_pub -f docker-compose.prod.yml --env-file .env.prod`.
 
+### Notas de operación (añadidas 02-12-2026)
+- **Salida a internet:** el servidor consulta `feed.evangelizo.org` (HTTPS) una vez al día para la lectura del día;
+  no envía ningún dato del sistema. Si el firewall bloquea la salida, el inicio funciona sin la lectura.
+- **Variables:** `MODO_DEMO` (por defecto `True`) marca lo ingresado como demostración y rotula los certificados;
+  poner `False` solo al pasar a datos reales. `LITURGIA_HABILITADA=False` apaga la consulta externa.
+- **Archivos estáticos con huella:** tras actualizar, los navegadores y Cloudflare piden el archivo nuevo solos.
+- **Mantenimiento:** `… exec web python manage.py limpiar_cargas` descarta las cargas de Excel que nadie confirmó
+  (más de 24 h) y borra las filas guardadas. Puede ir en un cron diario.
+
 ### Checklist antes de compartir la URL
 - [ ] `.env.prod` existe y **no** está en git (`git check-ignore .env.prod`).
 - [ ] Los usuarios demo usan `DEMO_PASSWORD` aleatoria (no la de desarrollo).
