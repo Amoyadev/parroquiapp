@@ -49,16 +49,26 @@ de nginx hacia internet con esta configuración.
 
 ---
 
-## 2. URL fija: túnel nombrado (requiere un dominio)
+## 2. URL fija: túnel nombrado con `parroquiasanalberto.info`
 
-Cuando se quiera una dirección estable (p. ej. `registro.tudominio.cl`):
+Dominio del proyecto: **`parroquiasanalberto.info`**. La app se publica en
+**`https://registro.parroquiasanalberto.info`** (el dominio raíz queda libre para un sitio público).
 
-1. El dominio debe estar en Cloudflare (el plan gratuito sirve).
-2. En Cloudflare Zero Trust → *Networks → Tunnels* crear un túnel, copiar su token y definir el
-   *Public hostname* apuntando a `http://nginx:80`.
-3. En `.env.prod`: `TUNNEL_TOKEN=…`, `DJANGO_ALLOWED_HOSTS=registro.tudominio.cl` y
-   `DJANGO_CSRF_TRUSTED_ORIGINS=https://registro.tudominio.cl`.
-4. `scripts/publicar_demo.sh fijo`.
+1. **Pasar el dominio a Cloudflare** (plan gratuito): *Add a site* → `parroquiasanalberto.info` → Cloudflare
+   entrega dos servidores de nombres → en el registrador, reemplazar los *nameservers* por esos dos.
+   Esperar a que Cloudflare marque el sitio como *Active* (de minutos a horas).
+2. **Crear el túnel**: Zero Trust → *Networks → Tunnels → Create a tunnel* (Cloudflared) → nombre
+   `parroquiapp` → copiar el **token** (la cadena larga que sigue a `--token` en el comando de Docker).
+   Cloudflare puede pedir un método de pago al activar Zero Trust aunque el plan sea gratuito.
+3. **Public hostname** del túnel: subdominio `registro`, dominio `parroquiasanalberto.info`,
+   servicio **HTTP** → `nginx:80`.
+4. **Pegar el token** en `.env.prod`, en la línea `TUNNEL_TOKEN=` (solo el token; no compartirlo ni
+   subirlo a git). `DJANGO_ALLOWED_HOSTS` y `DJANGO_CSRF_TRUSTED_ORIGINS` ya apuntan a
+   `registro.parroquiasanalberto.info`.
+5. `scripts/publicar_demo.sh fijo`.
+
+Verificar: `https://registro.parroquiasanalberto.info/login/` carga con candado y la respuesta trae
+`Strict-Transport-Security`.
 
 Esto, instalado en un VPS, es el camino para el **piloto (Fase 1)**: mismo `docker-compose.prod.yml`,
 sin cambios.

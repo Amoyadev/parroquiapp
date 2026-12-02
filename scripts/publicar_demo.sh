@@ -13,6 +13,11 @@ DC="docker compose -p parroquiapp_pub -f docker-compose.prod.yml --env-file .env
 mkdir -p data # evita que Docker cree la carpeta como root
 PUERTO=$(grep '^PUB_PORT' .env.prod | cut -d= -f2)
 
+if [ "$MODO" = "fijo" ] && [ -z "$(grep '^TUNNEL_TOKEN=' .env.prod | cut -d= -f2-)" ]; then
+  echo "Falta TUNNEL_TOKEN en .env.prod (token del túnel nombrado de Cloudflare). Ver docs/DESPLIEGUE.md §2." >&2
+  exit 1
+fi
+
 if [ "$MODO" = "detener" ]; then
   $DC --profile rapido --profile fijo stop tunel-rapido tunel-fijo || true
   echo "Túnel público detenido."
