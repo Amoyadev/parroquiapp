@@ -1,4 +1,5 @@
 """Producción: configuración de seguridad completa (spec §5.1)."""
+
 from .base import *  # noqa: F403
 from .base import env
 

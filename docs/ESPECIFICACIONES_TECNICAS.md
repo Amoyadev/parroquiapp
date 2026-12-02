@@ -132,10 +132,10 @@ Persona:    nombres, apellido_paterno, apellido_materno,
             lugar_nacimiento, sexo, nombre_normalizado (minúsculas, sin tildes; índice trigram)
 
 Partida (base abstracta concreta con tipo):
-            libro(FK), folio, numero_partida, fecha_sacramento,
+            libro(FK), folio (opcional: null/blank), numero_partida, fecha_sacramento,
             ministro, persona(FK) — sujeto principal (bautizado / confirmado),
             texto_transcrito (opcional), estado (BORRADOR|VALIDADA|ANULADA),
-            unique(libro, folio, numero_partida)
+            unique(libro, numero_partida)   -- el número de partida es correlativo por libro
 
 PartidaBautismo(Partida):     fecha_nacimiento, lugar_nacimiento, nombre_padre, nombre_madre
 PartidaConfirmacion(Partida): obispo, parroquia_bautismo_declarada
@@ -148,6 +148,9 @@ Participante: partida(FK), persona(FK opcional), nombre_texto, rol
 NotaMarginal: partida(FK), fecha, texto, tipo (CONFIRMACION|MATRIMONIO|NULIDAD|RECTIFICACION|OTRA),
               partida_relacionada(FK opcional)
 ```
+
+> Ajuste 02-12-2026: los libros reales no siempre indican el folio, por lo que `folio` es opcional y la
+> unicidad pasa a `(libro, numero_partida)`. Ver [`bitacora.md`](bitacora.md).
 
 Implementación recomendada: **herencia multitabla** de Django (`Partida` concreta + hijas). Permite una
 búsqueda unificada sobre `Partida` y campos propios por sacramento.

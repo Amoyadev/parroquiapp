@@ -1,6 +1,9 @@
+from datetime import date
+
 import factory
 from django.contrib.auth import get_user_model
 
+from apps.sacramentos.models import Libro, PartidaBautismo, Persona
 from apps.territorial.models import Diocesis, Parroquia
 
 
@@ -34,3 +37,31 @@ class UsuarioFactory(factory.django.DjangoModelFactory):
         self.set_password(extracted or "clave-de-prueba-123")
         if create:
             self.save()
+
+
+class LibroFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Libro
+
+    parroquia = factory.SubFactory(ParroquiaFactory)
+    tipo_sacramento = "BAUTISMO"
+    numero = factory.Sequence(lambda n: n + 1)
+
+
+class PersonaFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Persona
+
+    nombres = "Juan Carlos"
+    apellido_paterno = "Soto"
+    apellido_materno = "Valdés"
+
+
+class PartidaBautismoFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = PartidaBautismo
+
+    libro = factory.SubFactory(LibroFactory)
+    numero_partida = factory.Sequence(lambda n: n + 1)
+    fecha_sacramento = date(1990, 5, 1)
+    persona = factory.SubFactory(PersonaFactory)

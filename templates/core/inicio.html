@@ -7,4 +7,18 @@
 {% else %}
   <p class="text-secondary mb-4">Su perfil administra cuentas y parroquias; no consulta datos sacramentales.</p>
 {% endif %}
+{% if conteos %}
+<div class="row g-3">
+  {% for etiqueta, cifra in conteos %}
+  <div class="col-12 col-md-4">
+    <div class="card tarjeta-conteo">
+      <div class="card-body">
+        <div class="text-secondary">{{ etiqueta }}</div>
+        <div class="cifra">{{ cifra }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
 {% endblock %}

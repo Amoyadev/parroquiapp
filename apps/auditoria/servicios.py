@@ -1,4 +1,5 @@
 """Punto único para registrar eventos de auditoría."""
+
 from .models import EventoAuditoria
 
 

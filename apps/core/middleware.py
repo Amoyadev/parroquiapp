@@ -1,4 +1,5 @@
 """Login requerido por defecto (A01): todo es privado salvo la lista blanca."""
+
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
 

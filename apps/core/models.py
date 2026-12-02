@@ -1,4 +1,5 @@
 """Modelos base abstractos compartidos."""
+
 import uuid
 
 from django.conf import settings

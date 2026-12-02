@@ -1,4 +1,5 @@
 """Bitácora de auditoría append-only (spec §4.4, A08/A09)."""
+
 from django.conf import settings
 from django.db import models
 

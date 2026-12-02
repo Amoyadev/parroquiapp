@@ -14,6 +14,4 @@ def test_bloqueo_tras_cinco_intentos_fallidos(client):
     assert respuesta.status_code == 403
     assert "Demasiados intentos" in respuesta.content.decode()
     assert EventoAuditoria.objects.filter(tipo="LOGIN_FALLIDO").count() >= 5
-    assert EventoAuditoria.objects.filter(
-        tipo="LOGIN_FALLIDO", detalle__bloqueado=True
-    ).exists()
+    assert EventoAuditoria.objects.filter(tipo="LOGIN_FALLIDO", detalle__bloqueado=True).exists()

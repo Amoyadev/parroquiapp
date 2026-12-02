@@ -1,4 +1,5 @@
 """Configuración común a todos los entornos."""
+
 from datetime import timedelta
 from pathlib import Path
 
@@ -26,6 +27,7 @@ INSTALLED_APPS = [
     "apps.territorial",
     "apps.cuentas",
     "apps.auditoria",
+    "apps.sacramentos",
 ]
 
 AUTH_USER_MODEL = "cuentas.Usuario"
@@ -133,6 +135,7 @@ LANGUAGE_CODE = "es-cl"
 TIME_ZONE = "America/Santiago"
 USE_I18N = True
 USE_TZ = True
+USE_THOUSAND_SEPARATOR = True
 
 # --- Estáticos -----------------------------------------------------------------
 STATIC_URL = "/static/"

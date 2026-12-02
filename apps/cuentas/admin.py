@@ -11,9 +11,7 @@ class UsuarioAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         ("Parroquiapp", {"fields": ("rut", "parroquias", "debe_cambiar_clave", "es_demo")}),
     )
-    add_fieldsets = UserAdmin.add_fieldsets + (
-        ("Parroquiapp", {"fields": ("rut", "parroquias")}),
-    )
+    add_fieldsets = UserAdmin.add_fieldsets + (("Parroquiapp", {"fields": ("rut", "parroquias")}),)
 
     def has_delete_permission(self, request, obj=None):
         return False  # nada se borra: se desactiva

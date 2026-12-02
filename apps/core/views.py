@@ -5,6 +5,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
 
+from apps.sacramentos.models import Partida, TipoSacramento
+
 
 @require_GET
 @never_cache
@@ -16,6 +18,22 @@ def health(request):
 
 class InicioView(LoginRequiredMixin, TemplateView):
     template_name = "core/inicio.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        usuario = self.request.user
+        if usuario.has_perm("sacramentos.view_partida"):
+            # Conteo siempre acotado al alcance del usuario; las anuladas no cuentan.
+            base = Partida.objects.visibles_para(usuario).exclude(estado=Partida.Estado.ANULADA)
+            contexto["conteos"] = [
+                ("Bautizos", base.filter(tipo_sacramento=TipoSacramento.BAUTISMO).count()),
+                (
+                    "Confirmaciones",
+                    base.filter(tipo_sacramento=TipoSacramento.CONFIRMACION).count(),
+                ),
+                ("Matrimonios", base.filter(tipo_sacramento=TipoSacramento.MATRIMONIO).count()),
+            ]
+        return contexto
 
 
 class ProximamenteView(LoginRequiredMixin, PermissionRequiredMixin, TemplateView):
