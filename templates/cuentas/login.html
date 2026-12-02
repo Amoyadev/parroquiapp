@@ -5,7 +5,23 @@
   <section class="login-imagen" aria-label="Fachada de la Parroquia San Alberto de Sicilia">
     <div class="login-imagen-texto">
       <span class="cruz">{% include "core/_cruz.html" %}</span>
-      <p class="mb-0">Custodiando la memoria sacramental de nuestra comunidad.</p>
+      {% if info_publica %}
+        <p class="login-fecha">{{ info_publica.hoy|date:"l j \d\e F"|capfirst }}</p>
+        {% if info_publica.clima %}
+          <p class="login-clima">
+            <i class="bi {{ info_publica.clima.icono }}" aria-hidden="true"></i>
+            <strong>{{ info_publica.clima.temperatura }}°C</strong> {{ info_publica.clima.estado }}
+            <span class="login-lugar"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ info_publica.clima.comuna }} - {{ info_publica.clima.region }}</span>
+          </p>
+        {% endif %}
+        {% if info_publica.liturgico %}
+          <div class="login-liturgia">
+            <p class="login-liturgico">{{ info_publica.liturgico }}</p>
+            {% if info_publica.santo %}<p>Santo del día: {{ info_publica.santo }}</p>{% endif %}
+            {% if info_publica.evangelio %}<p>Evangelio: {{ info_publica.evangelio }}</p>{% endif %}
+          </div>
+        {% endif %}
+      {% endif %}
     </div>
   </section>
 

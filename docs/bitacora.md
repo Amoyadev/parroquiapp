@@ -399,3 +399,30 @@ Se eligió por no requerir clave y porque solo recibe coordenadas.
 - Ubicación del clima confirmada: Recoleta, Región Metropolitana.
 
 **Pendiente:** las imágenes provienen de la web; verificar autoría o reemplazar por fotos propias antes de uso oficial.
+
+---
+
+## 02-12-2026 (noche) — Ingreso con clima y liturgia, y protección de las sesiones
+
+**Pedido del titular:** quitar la frase «Custodiando la memoria sacramental…» del ingreso y dejar la temperatura y la información eclesial del día;
+cuidar las sesiones para que los cambios no queden «dentro», no haya errores y se sepa desde qué punto se ingresa información.
+*(El segundo punto era ambiguo; esta es la interpretación aplicada, a confirmar.)*
+
+**Qué se hizo**
+1. **Ingreso:** sin la frase; muestra fecha, temperatura con ícono, «Comuna - Región» y el día litúrgico (santo y cita del evangelio). Son datos públicos de la
+   parroquia `PARROQUIA_PUBLICA_CODIGO` (SAS), vienen de caché y **no crean ni usan sesión**: dos visitantes ven lo mismo.
+2. **Nada se guarda en el navegador:** todas las páginas dinámicas salen con `Cache-Control: no-store` y `Vary: Cookie`
+   (`SinCacheMiddleware`). Tras cerrar sesión, «atrás» no muestra datos de la sesión anterior ni una copia vieja con un cambio ya hecho.
+3. **Aviso de vencimiento y renovación mientras se trabaja** (`static/js/sesion.js`): con actividad (teclas, clics, desplazamiento) la sesión se renueva
+   cada 5 minutos como máximo (`POST /sesion/mantener/`, 204); sin actividad avisa 2 minutos antes con cuenta regresiva y «Seguir conectado»;
+   si venció, lo dice y ofrece ingresar de nuevo. Una pantalla abandonada **sigue venciendo a los 15 minutos** (no se debilitó la seguridad).
+4. **Punto de ingreso:** los ingresos (y los intentos fallidos) guardan en la auditoría país, ciudad, región (cabeceras `CF-*`), dispositivo y IP.
+   El inicio muestra «Ingresó desde … · Ingreso anterior …» con IP parcial, para reconocer accesos que no fueron propios.
+
+**Decisiones**
+- Las cabeceras `CF-*` solo son confiables mientras nginx no sea alcanzable sin pasar por Cloudflare (hoy lo es: el puerto está en 127.0.0.1). Se limpian y acotan igual.
+- La ciudad requiere activar «Add visitor location headers» en Cloudflare; sin eso solo llega el país.
+- No se guarda el User-Agent completo en el detalle, solo «sistema · navegador».
+
+**Verificado:** 614 pruebas; el aviso se comprobó en un navegador real con una sesión simulada de 60 s.
+**Por confirmar con el titular:** si «dashboard público» se refería a la pantalla de ingreso (así se aplicó) o a otro tablero.

@@ -5,12 +5,17 @@ from django.contrib.auth.signals import user_logged_in, user_logged_out, user_lo
 from django.dispatch import receiver
 
 from .models import EventoAuditoria
-from .servicios import registrar
+from .servicios import origen, registrar
 
 
 @receiver(user_logged_in)
 def al_ingresar(sender, request, user, **kwargs):
-    registrar(EventoAuditoria.Tipo.LOGIN_OK, request=request, usuario=user)
+    registrar(
+        EventoAuditoria.Tipo.LOGIN_OK,
+        request=request,
+        usuario=user,
+        detalle={"origen": origen(request)},
+    )
 
 
 @receiver(user_logged_out)
@@ -24,7 +29,7 @@ def al_fallar(sender, credentials, request=None, **kwargs):
     registrar(
         EventoAuditoria.Tipo.LOGIN_FALLIDO,
         request=request,
-        detalle={"usuario_intentado": intentado},
+        detalle={"usuario_intentado": intentado, "origen": origen(request)},
     )
 
 

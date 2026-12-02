@@ -1,16 +1,17 @@
-{% load static %}<!doctype html>
+{% load static l10n %}<!doctype html>
 <html lang="es-CL" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
+  <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block titulo %}Parroquiapp{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body>
+<body data-sesion-segundos="{{ SESION_SEGUNDOS|unlocalize }}" data-sesion-url="{% url 'mantener_sesion' %}" data-login-url="{% url 'login' %}">
   <nav class="nav-vertical" aria-label="Navegación principal">
     <a class="marca text-decoration-none" href="{% url 'inicio' %}">
       <span class="cruz">{% include "core/_cruz.html" %}</span>SAS
@@ -82,9 +83,18 @@
     </main>
   </div>
 
+  <div id="aviso-sesion" class="aviso-sesion" role="alert" aria-live="assertive" hidden>
+    <p class="aviso-sesion-texto mb-2"></p>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-sm btn-acento" data-sesion-seguir>Seguir conectado</button>
+      <a class="btn btn-sm btn-outline-light" data-sesion-ingresar href="{% url 'login' %}" hidden>Ingresar de nuevo</a>
+    </div>
+  </div>
+
   <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
   <script src="{% static 'js/tabla.js' %}"></script>
   <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/sesion.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

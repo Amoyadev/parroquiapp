@@ -117,6 +117,10 @@ predecible que combinar servicios gratuitos con restricciones distintas.
   **coordenadas de la parroquia**; no envía ningún dato de personas. La ubicación se fija por parroquia con
   `… exec web python manage.py configurar_clima --parroquia SAS --comuna Recoleta --region "Región Metropolitana"`
   (usa el geocodificador de Open-Meteo). `CLIMA_HABILITADO=False` apaga la consulta.
+- **Punto de ingreso:** cada ingreso guarda país, ciudad, región (si llegan), dispositivo e IP en la auditoría. Cloudflare siempre envía el país
+  (`CF-IPCountry`); para la **ciudad** hay que activar en Cloudflare → Rules → Transform Rules → Managed Transforms →
+  «Add visitor location headers». Esas cabeceras solo son de fiar mientras nginx no sea alcanzable sin pasar por Cloudflare.
+- **Pantalla de ingreso:** muestra el clima y la liturgia del día de la parroquia `PARROQUIA_PUBLICA_CODIGO` (por defecto `SAS`).
 - **Variables:** `MODO_DEMO` (por defecto `True`) marca lo ingresado como demostración y rotula los certificados;
   poner `False` solo al pasar a datos reales. `LITURGIA_HABILITADA=False` apaga la consulta externa.
 - **Archivos estáticos con huella:** tras actualizar, los navegadores y Cloudflare piden el archivo nuevo solos.

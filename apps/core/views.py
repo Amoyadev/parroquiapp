@@ -6,6 +6,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
 
+from apps.auditoria.models import EventoAuditoria
+from apps.auditoria.servicios import texto_origen
 from apps.clima.servicios import obtener_clima
 from apps.liturgia.servicios import obtener_lectura
 
@@ -23,6 +25,22 @@ def health(request):
 
 class InicioView(LoginRequiredMixin, TemplateView):
     template_name = "core/inicio.html"
+
+    @staticmethod
+    def _ingresos(usuario):
+        """Desde dónde se ingresó ahora y la vez anterior (para reconocer accesos ajenos)."""
+        eventos = list(
+            EventoAuditoria.objects.filter(
+                usuario=usuario, tipo=EventoAuditoria.Tipo.LOGIN_OK
+            ).order_by("-creado_en")[:2]
+        )
+        actual = eventos[0] if eventos else None
+        anterior = eventos[1] if len(eventos) > 1 else None
+        return {
+            "ingreso_actual": texto_origen(actual),
+            "ingreso_anterior": texto_origen(anterior),
+            "ingreso_anterior_en": anterior.creado_en if anterior else None,
+        }
 
     @staticmethod
     def _clima(usuario):
@@ -45,6 +63,7 @@ class InicioView(LoginRequiredMixin, TemplateView):
         contexto["hoy"] = timezone.localdate()
         contexto["lectura"] = obtener_lectura(contexto["hoy"])
         contexto["clima"] = self._clima(usuario)
+        contexto.update(self._ingresos(usuario))
         contexto["retratos_iniciales"] = retratos.elegir()
         contexto["retratos_todos"] = retratos.todos()
         contexto["retratos_cada_ms"] = retratos.SEGUNDOS_ENTRE_CAMBIOS * 1000

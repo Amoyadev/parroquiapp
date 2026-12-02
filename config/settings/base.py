@@ -45,6 +45,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "csp.middleware.CSPMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.core.middleware.SinCacheMiddleware",
     "apps.core.middleware.LoginRequeridoMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
@@ -133,6 +134,9 @@ CONTENT_SECURITY_POLICY = {
         "form-action": ["'self'"],
     }
 }
+
+# Parroquia cuya información pública (clima y ubicación) se muestra en la pantalla de ingreso.
+PARROQUIA_PUBLICA_CODIGO = env("PARROQUIA_PUBLICA_CODIGO", default="SAS")
 
 # --- Límite de tasa de búsquedas por usuario (A06) ----------------------------
 LIMITE_BUSQUEDAS_POR_MINUTO = env.int("LIMITE_BUSQUEDAS_POR_MINUTO", default=30)

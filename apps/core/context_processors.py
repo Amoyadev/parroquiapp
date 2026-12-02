@@ -2,7 +2,10 @@ from django.conf import settings
 
 
 def entorno(request):
-    return {"ADMIN_URL": "/" + settings.ADMIN_URL}
+    return {
+        "ADMIN_URL": "/" + settings.ADMIN_URL,
+        "SESION_SEGUNDOS": settings.SESSION_COOKIE_AGE,
+    }
 
 
 def validacion(request):

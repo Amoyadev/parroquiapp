@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
 from django.http import HttpResponse
+from django.utils.cache import add_never_cache_headers, patch_vary_headers
 
 
 class LoginRequeridoMiddleware:
@@ -24,3 +25,22 @@ class LoginRequeridoMiddleware:
     @staticmethod
     def _es_publica(ruta):
         return any(ruta.startswith(p) for p in settings.RUTAS_PUBLICAS)
+
+
+class SinCacheMiddleware:
+    """Ninguna página dinámica se guarda en el navegador ni en un intermediario.
+
+    Evita que, tras cerrar sesión o en un equipo compartido, el botón «atrás» muestre datos de una
+    sesión anterior, y que una copia vieja de la pantalla (con un cambio ya hecho) siga a la vista.
+    Los estáticos los sirve nginx y no pasan por aquí.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        respuesta = self.get_response(request)
+        if not request.path.startswith("/static/"):
+            add_never_cache_headers(respuesta)
+            patch_vary_headers(respuesta, ["Cookie"])
+        return respuesta

@@ -1257,3 +1257,62 @@ body {
   font-size: 0.85rem;
   color: #5c636a;
 }
+/* ---- Pantalla de ingreso: información pública del día ---- */
+.login-imagen-texto p {
+  margin: 0 0 0.35rem;
+}
+.login-fecha {
+  font-size: 1.05rem;
+  color: #e6cf9f;
+}
+.login-clima {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  font-size: 1.25rem;
+}
+.login-clima > i {
+  font-size: 1.6rem;
+  color: var(--dorado);
+}
+.login-lugar {
+  flex-basis: 100%;
+  font-size: 0.95rem;
+  color: #e9e2d4;
+}
+.login-liturgia {
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(230, 207, 159, 0.55);
+  font-size: 1.02rem;
+}
+.login-liturgico {
+  font-size: 1.15rem;
+}
+/* ---- Aviso de sesión por vencer ---- */
+.aviso-sesion {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2000;
+  max-width: 340px;
+  padding: 0.9rem 1rem;
+  background: var(--carbon);
+  color: #fff;
+  border-left: 5px solid var(--dorado);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.aviso-sesion[hidden] {
+  display: none;
+}
+/* ---- Inicio: dónde se ingresó ---- */
+.seguridad-sesion {
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+  color: #6c757d;
+}
+.seguridad-sesion i {
+  color: #2f6b4f;
+}
