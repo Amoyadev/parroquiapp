@@ -398,3 +398,9 @@ def test_registros_sin_creador_ni_validador_se_muestran_bien(cliente, parroquia,
     with connection.cursor() as c:  # el usuario del historial puede quedar nulo (SET_NULL)
         c.execute("UPDATE sacramentos_cambiopartida SET usuario_id = NULL")
     assert cliente.get(reverse("ficha", args=[p.pk])).status_code == 200
+
+
+def test_el_aviso_del_inicio_marca_su_icono_sin_afectar_a_la_flecha(cliente, parroquia):
+    borrador(parroquia)
+    html = cliente.get(reverse("inicio")).content.decode()
+    assert "aviso-validacion-icono" in html and "aviso-validacion-accion" in html

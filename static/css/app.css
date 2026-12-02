@@ -238,7 +238,7 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  align-self: flex-start;
   outline: none;
   cursor: help;
 }
@@ -252,9 +252,9 @@ body {
   object-position: center 20%;
 }
 .retrato-secundario {
-  flex: 1 1 auto;
-  min-height: 180px;
-  object-position: center top;
+  flex: none;
+  height: 190px;
+  object-position: center 18%;
   border-top: 3px solid var(--dorado);
 }
 .retratos:focus-visible {
@@ -1027,14 +1027,21 @@ body {
   font-size: 1.1rem;
   text-decoration: none;
 }
-.aviso-validacion i:first-child {
+.aviso-validacion-icono {
   font-size: 1.5rem;
+  line-height: 1;
   color: #2f6b4f;
 }
 .aviso-validacion-accion {
   margin-left: auto;
   font-weight: 600;
   color: var(--acento);
+  white-space: nowrap;
+}
+.aviso-validacion-accion i {
+  margin-left: 0.35rem;
+  font-size: 1rem;
+  vertical-align: -0.1em;
 }
 .filtros-validar .nav-link {
   color: #495057;

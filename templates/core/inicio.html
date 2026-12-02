@@ -34,7 +34,7 @@
 
 {% if pendientes_total %}
 <a class="aviso-validacion" href="{% url 'validar' %}">
-  <i class="bi bi-patch-check" aria-hidden="true"></i>
+  <i class="bi bi-patch-check aviso-validacion-icono" aria-hidden="true"></i>
   <span>Tiene <strong>{{ pendientes_total }}</strong> registro{{ pendientes_total|pluralize }} por validar.</span>
   <span class="aviso-validacion-accion">Revisar <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
 </a>
