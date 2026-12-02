@@ -1,0 +1,21 @@
+{% if t.filas %}
+<div class="tabla-excel-contenedor">
+  <table class="tabla-excel tabla-ultimos">
+    <thead>
+      <tr>
+        <th>Libro</th><th>Folio</th><th>Partida</th><th>Fecha</th>
+        {% if t.tipo == "MATRIMONIO" %}<th>Contrayente 1</th><th>Contrayente 2</th>
+        {% elif t.tipo == "CONFIRMACION" %}<th>Confirmado</th><th>RUT</th><th>Obispo</th>
+        {% else %}<th>Bautizado</th><th>RUT</th>{% endif %}
+        <th>Presbítero</th><th>Estado</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in t.filas %}{% include "sacramentos/_fila.html" with tipo=t.tipo %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="mt-2 mb-0"><a href="{% url t.buscar %}">Buscar en {{ t.titulo|lower }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
+{% else %}
+  <p class="text-secondary">Todavía no hay {{ t.titulo|lower }} registrados.</p>
+{% endif %}

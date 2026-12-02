@@ -868,3 +868,62 @@ body {
 .historial-cambios {
   font-size: 0.95rem;
 }
+/* ---- Añadir: cifras de cada opción y tabla editable en la fila ---- */
+.tarjeta-accion-cifras {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e9ecef;
+  font-size: 1rem;
+  color: #5c636a;
+}
+.tarjeta-accion-cifras strong {
+  color: var(--acento);
+  font-size: 1.15rem;
+}
+.pestanas-registros .nav-link {
+  font-size: 1.1rem;
+  color: #495057;
+}
+.pestanas-registros .nav-link.active {
+  color: var(--acento);
+  font-weight: 600;
+  border-bottom-color: #f4f5f7;
+}
+.tabla-ultimos td {
+  white-space: nowrap;
+}
+.tabla-ultimos td.celda-nombre {
+  white-space: normal;
+}
+.tabla-ultimos .celda-triple {
+  min-width: 13rem;
+}
+.tabla-ultimos .celda-triple .form-control {
+  margin-bottom: 0.25rem;
+}
+.tabla-ultimos input.form-control {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.95rem;
+  min-width: 6rem;
+}
+.tabla-ultimos tr.fila-edicion {
+  background: #fff8e1;
+  box-shadow: inset 5px 0 0 var(--dorado);
+}
+.tabla-ultimos tr.fila-guardada {
+  animation: fila-guardada 2.5s ease-out;
+}
+@keyframes fila-guardada {
+  from {
+    background: #d1e7dd;
+  }
+  to {
+    background: transparent;
+  }
+}
+.error-celda {
+  color: #b02a37;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: normal;
+}

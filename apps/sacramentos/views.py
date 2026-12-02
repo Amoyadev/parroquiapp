@@ -12,12 +12,13 @@ from django.views.generic import TemplateView
 from apps.auditoria.models import EventoAuditoria
 from apps.auditoria.servicios import busquedas_recientes, registrar
 from apps.certificados.constantes import MOTIVOS
+from apps.core.estadisticas import resumen_por_tipo
 from apps.core.mixins import PermisoAuditadoMixin
 from apps.core.respuestas import no_encontrada, prohibida
 from apps.core.rut import formatear_rut
 
 from .acceso import partida_visible
-from .busqueda import ORDEN, POR_PAGINA, buscar, interpretar_termino
+from .busqueda import ORDEN, POR_PAGINA, buscar, interpretar_termino, ultimos_registros
 from .forms import BusquedaForm
 from .forms_anadir import FORMULARIOS
 from .forms_editar import FORMULARIOS_EDICION
@@ -241,13 +242,33 @@ class FichaView(LoginRequiredMixin, PermisoAuditadoMixin, View):
 
 
 class AnadirView(LoginRequiredMixin, PermisoAuditadoMixin, TemplateView):
-    """Pantalla de inicio de "Añadir": elegir qué se quiere registrar."""
+    """Inicio de "Añadir": tres opciones, su recuento y los últimos registros de cada tipo."""
 
     permission_required = "sacramentos.add_partida"
     template_name = "sacramentos/anadir.html"
+    ULTIMOS = 10
+
+    OPCIONES = (
+        (TipoSacramento.BAUTISMO, "anadir_bautizo", "bi-droplet", "Bautizos"),
+        (TipoSacramento.CONFIRMACION, "anadir_confirmacion", "bi-fire", "Confirmaciones"),
+        (TipoSacramento.MATRIMONIO, "anadir_matrimonio", "bi-heart", "Matrimonios"),
+    )
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(nav_activo="anadir", **kwargs)
+        usuario = self.request.user
+        resumen = resumen_por_tipo(usuario)
+        tarjetas, tablas = [], []
+        for tipo, url, icono, titulo in self.OPCIONES:
+            tarjetas.append({"url": url, "icono": icono, "titulo": titulo, **resumen[tipo]})
+            filas = list(ultimos_registros(usuario, tipo, self.ULTIMOS))
+            for fila in filas:
+                fila.editable = puede_editar(usuario, fila)
+            tablas.append(
+                {"tipo": tipo, "titulo": titulo, "filas": filas, "buscar": META[tipo]["nav"]}
+            )
+        return super().get_context_data(
+            nav_activo="anadir", tarjetas=tarjetas, tablas=tablas, **kwargs
+        )
 
 
 class AnadirFormView(LoginRequiredMixin, PermisoAuditadoMixin, View):

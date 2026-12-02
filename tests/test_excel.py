@@ -414,9 +414,9 @@ def test_confirmar_exige_csrf(secretaria, parroquia, cliente):
     assert not PartidaBautismo.objects.exists()
 
 
-def test_la_pantalla_anadir_ofrece_excel(cliente):
-    html = cliente.get(reverse("anadir")).content.decode()
-    assert reverse("anadir_excel") in html and "Excel" in html
+def test_el_formulario_de_bautizo_ofrece_agregar_masivo(cliente):
+    html = cliente.get(reverse("anadir_bautizo")).content.decode()
+    assert reverse("anadir_excel") in html and "Agregar masivo (Excel)" in html
 
 
 def test_carga_grande_funciona(cliente, parroquia):

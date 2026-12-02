@@ -137,3 +137,16 @@ def buscar(
 
     criterio = _orden(orden) or (["-puntaje"] if modo == "nombre" else [])
     return qs.order_by(*criterio, "fecha_sacramento", "libro__numero", "numero_partida")
+
+
+def ultimos_registros(usuario, tipo, cantidad=10):
+    """Los últimos registros añadidos (por fecha de ingreso) que el usuario puede ver."""
+    qs = (
+        MODELO_POR_TIPO[tipo]
+        .objects.visibles_para(usuario)
+        .exclude(estado=Partida.Estado.ANULADA)
+        .select_related("persona", "libro__parroquia")
+    )
+    if tipo == TipoSacramento.MATRIMONIO:
+        qs = qs.select_related("contrayente_1", "contrayente_2")
+    return qs.order_by("-creado_en")[:cantidad]

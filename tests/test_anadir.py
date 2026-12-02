@@ -96,6 +96,7 @@ def test_pantalla_anadir_ofrece_los_tres_tipos(cliente):
     for destino in ("anadir_bautizo", "anadir_confirmacion", "anadir_matrimonio"):
         assert reverse(destino) in html
     assert "borrador" in html and "style=" not in html
+    assert reverse("anadir_excel") not in html  # el Excel vive dentro de cada opción
 
 
 # --- registrar un bautizo -----------------------------------------------------------

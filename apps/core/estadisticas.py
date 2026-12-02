@@ -116,3 +116,20 @@ def registros_anadidos(usuario, hoy=None):
         "grafico_meses": _barras(meses),
         "grafico_semanas": _barras(semanas),
     }
+
+
+def resumen_por_tipo(usuario, hoy=None):
+    """{tipo: {"total": n, "semana": n}} de lo añadido; la semana empieza el lunes."""
+    hoy = hoy or timezone.localdate()
+    base = Partida.objects.visibles_para(usuario).exclude(estado=Partida.Estado.ANULADA)
+    lunes = hoy - timedelta(days=hoy.weekday())
+    totales = dict(base.values_list("tipo_sacramento").annotate(n=Count("pk")))
+    semana = dict(
+        base.filter(creado_en__gte=_inicio_del_dia(lunes))
+        .values_list("tipo_sacramento")
+        .annotate(n=Count("pk"))
+    )
+    return {
+        tipo: {"total": totales.get(tipo, 0), "semana": semana.get(tipo, 0)}
+        for tipo in TipoSacramento.values
+    }

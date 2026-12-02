@@ -27,6 +27,7 @@ MATRIZ = {
     ("anadir_excel_plantilla", "get"): [403, 200, 200, 200],
     ("informacion", "get"): [200, 200, 200, 200],
     ("editar", "get"): [403, 200, 200, 403],  # el digitador solo edita sus borradores
+    ("fila", "get"): [403, 200, 200, 200],
 }
 
 
@@ -42,7 +43,7 @@ def escenario():
 
 
 def _url(nombre, partida, emision):
-    if nombre in ("ficha", "emitir", "editar"):
+    if nombre in ("ficha", "emitir", "editar", "fila"):
         return reverse(nombre, args=[partida.pk])
     if nombre == "certificado":
         return reverse(nombre, args=[emision.pk])

@@ -1,0 +1,25 @@
+{% load l10n formato %}
+<tr id="fila-{{ r.pk }}" class="{% if guardada %}fila-guardada{% endif %}">
+  <td>{{ r.libro.numero|unlocalize }}</td>
+  <td>{{ r.folio|default:"" }}</td>
+  <td>{{ r.numero_partida|unlocalize }}</td>
+  <td class="text-nowrap">{{ r.fecha_sacramento|date:"d-m-Y" }}</td>
+  {% if tipo == "MATRIMONIO" %}
+    <td class="celda-nombre">{{ r.contrayente_1.nombre_completo }}</td>
+    <td class="celda-nombre">{{ r.contrayente_2.nombre_completo }}</td>
+  {% else %}
+    <td class="celda-nombre">{{ r.persona.nombre_completo }}</td>
+    <td class="text-nowrap">{{ r.persona.rut|rut_parcial }}</td>
+  {% endif %}
+  {% if tipo == "CONFIRMACION" %}<td>{{ r.obispo }}</td>{% endif %}
+  <td>{{ r.ministro }}</td>
+  <td>{% include "sacramentos/_estado.html" %}</td>
+  <td class="text-nowrap">
+    {% if r.editable %}
+      <button type="button" class="btn btn-sm btn-outline-secondary" hx-get="{% url 'fila_editar' r.pk %}" hx-target="closest tr" hx-swap="outerHTML">
+        <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+      </button>
+    {% endif %}
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'ficha' r.pk %}">Abrir</a>
+  </td>
+</tr>

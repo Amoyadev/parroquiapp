@@ -1,0 +1,37 @@
+{% load l10n formato %}
+<tr id="fila-{{ r.pk }}" class="fila-edicion">
+  <td>{{ r.libro.numero|unlocalize }}</td>
+  <td>{% with campo=form.folio %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}</td>
+  <td>{% with campo=form.numero_partida %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}</td>
+  <td>{% with campo=form.fecha_sacramento %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}</td>
+  {% if tipo == "MATRIMONIO" %}
+    <td class="celda-triple">
+      {% with campo=form.c1_nombres %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}
+      {% with campo=form.c1_apellido_paterno %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}
+      {% with campo=form.c1_apellido_materno %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}
+    </td>
+    <td class="celda-triple">
+      {% with campo=form.c2_nombres %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}
+      {% with campo=form.c2_apellido_paterno %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}
+      {% with campo=form.c2_apellido_materno %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}
+    </td>
+  {% else %}
+    <td class="celda-triple">
+      {% with campo=form.nombres %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}
+      {% with campo=form.apellido_paterno %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}
+      {% with campo=form.apellido_materno %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}
+    </td>
+    <td class="text-nowrap">{{ r.persona.rut|rut_parcial }}</td>
+  {% endif %}
+  {% if tipo == "CONFIRMACION" %}<td>{% with campo=form.obispo %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}</td>{% endif %}
+  <td>{% with campo=form.ministro %}{% include "sacramentos/_celda_campo.html" %}{% endwith %}</td>
+  <td>{% include "sacramentos/_estado.html" %}</td>
+  <td class="text-nowrap">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="error-celda" role="alert">{{ e }}</div>{% endfor %}
+    <button type="button" class="btn btn-sm btn-acento" hx-post="{% url 'fila' r.pk %}" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML">
+      <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" hx-get="{% url 'fila' r.pk %}" hx-target="closest tr" hx-swap="outerHTML">Cancelar</button>
+  </td>
+</tr>
