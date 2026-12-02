@@ -834,3 +834,37 @@ body {
   font-weight: 600;
   color: var(--carbon);
 }
+/* ---- Edición ---- */
+.datos-fijos {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: #eef0f3;
+  border-left: 4px solid #adb5bd;
+  border-radius: 0.5rem;
+}
+.datos-fijos dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.25rem;
+}
+.datos-fijos dd {
+  margin: 0;
+  font-weight: 600;
+}
+.banner-masivo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: #faf6ee;
+  border: 1px solid #e3d5bd;
+  border-left: 5px solid var(--dorado);
+  border-radius: 0.5rem;
+  font-size: 1.1rem;
+}
+.historial-cambios {
+  font-size: 0.95rem;
+}

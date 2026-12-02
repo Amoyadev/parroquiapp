@@ -7,6 +7,7 @@ Pensados para personal parroquial sin experiencia técnica: campos con nombre cl
 import re
 
 from django import forms
+from django.urls import reverse_lazy
 from django.utils import timezone
 
 from apps.core.rut import validador_rut
@@ -71,6 +72,7 @@ class AnadirForm(forms.Form):
     tipo = None
     titulo = ""
     etiqueta_fecha = "Fecha"
+    masivo_url = None  # enlace a la carga masiva (Excel) del mismo sacramento
     secciones = ()  # [(título, ayuda, [campos])]
     participantes = ()  # [(campo, rol)]
 
@@ -148,6 +150,7 @@ class AnadirForm(forms.Form):
 
 class AnadirBautismoForm(AnadirForm):
     tipo = TipoSacramento.BAUTISMO
+    masivo_url = reverse_lazy("anadir_excel")
     titulo = "Registrar un bautizo"
     etiqueta_fecha = "Fecha del bautismo"
     secciones = (

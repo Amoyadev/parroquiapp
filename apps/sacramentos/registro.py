@@ -126,3 +126,157 @@ def _participantes(tipo):
     from .forms_anadir import FORMULARIOS
 
     return FORMULARIOS[tipo].participantes
+
+
+# --- corrección de una partida --------------------------------------------------------------
+
+# campo del formulario -> (dónde vive, atributo, etiqueta para el historial)
+_COMUNES = {
+    "numero_partida": ("partida", "numero_partida", "Partida N°"),
+    "folio": ("partida", "folio", "Folio"),
+    "fecha_sacramento": ("partida", "fecha_sacramento", "Fecha"),
+    "ministro": ("partida", "ministro", "Presbítero"),
+}
+_PERSONA = {
+    "nombres": ("persona", "nombres", "Nombres"),
+    "apellido_paterno": ("persona", "apellido_paterno", "Primer apellido"),
+    "apellido_materno": ("persona", "apellido_materno", "Segundo apellido"),
+}
+_BAUTISMO = {
+    "fecha_nacimiento": ("persona", "fecha_nacimiento", "Fecha de nacimiento"),
+    "lugar_nacimiento": ("persona", "lugar_nacimiento", "Lugar de nacimiento"),
+}
+_CONFIRMACION = {
+    "obispo": ("partida", "obispo", "Obispo"),
+    "parroquia_bautismo_declarada": ("partida", "parroquia_bautismo_declarada", "Bautismo en"),
+}
+# Los padres viven en la partida (nombre_padre/nombre_madre, fuente de verdad) y también como
+# filas de Participante; ambos se mantienen iguales.
+_PADRES_EN_PARTIDA = {"padre": "nombre_padre", "madre": "nombre_madre"}
+_ETIQUETAS_PARTICIPANTE = {
+    "padre": "Padre",
+    "madre": "Madre",
+    "padrino": "Padrino",
+    "madrina": "Madrina",
+    "testigo1": "Primer testigo",
+    "testigo2": "Segundo testigo",
+}
+
+
+def _campos_edicion(tipo):
+    mapa = {**_COMUNES}
+    if tipo == TipoSacramento.MATRIMONIO:
+        for prefijo, destino, etiqueta in (
+            ("c1_", "contrayente_1", "Contrayente 1"),
+            ("c2_", "contrayente_2", "Contrayente 2"),
+        ):
+            for campo, (_, attr, nombre) in _PERSONA.items():
+                mapa[f"{prefijo}{campo}"] = (destino, attr, f"{nombre} ({etiqueta})")
+    else:
+        mapa.update(_PERSONA)
+    if tipo == TipoSacramento.BAUTISMO:
+        mapa.update(_BAUTISMO)
+    if tipo == TipoSacramento.CONFIRMACION:
+        mapa.update(_CONFIRMACION)
+    return mapa
+
+
+def _texto(valor):
+    return "" if valor is None else str(valor)
+
+
+@transaction.atomic
+def actualizar_partida(partida, datos, usuario, request=None):
+    """Aplica una corrección y devuelve {campo: [antes, después]} (vacío si nada cambió).
+
+    Solo se consideran los campos presentes en ``datos``. Nunca toca el RUT, la parroquia ni
+    el libro. Si una partida VALIDADA la corrige quien no puede validar, vuelve a BORRADOR.
+    """
+    from apps.auditoria.models import EventoAuditoria as Evento
+    from apps.sacramentos.forms_anadir import FORMULARIOS
+    from apps.sacramentos.forms_editar import participantes_por_campo
+
+    from .models import CambioPartida
+
+    tipo = partida.tipo_sacramento
+    objetos = {"partida": partida, "persona": partida.persona}
+    if tipo == TipoSacramento.MATRIMONIO:
+        objetos["contrayente_1"] = partida.contrayente_1
+        objetos["contrayente_2"] = partida.contrayente_2
+    cambios, tocados = {}, set()
+
+    for campo, (donde, atributo, etiqueta) in _campos_edicion(tipo).items():
+        if campo not in datos:
+            continue
+        objeto = objetos[donde]
+        nuevo = datos[campo]
+        if atributo == "folio":
+            nuevo = nuevo or None
+        if _texto(getattr(objeto, atributo)) != _texto(nuevo):
+            cambios[etiqueta] = [_texto(getattr(objeto, atributo)), _texto(nuevo)]
+            setattr(objeto, atributo, nuevo)
+            tocados.add(donde)
+        # El nacimiento del bautizado vive también en la partida.
+        if tipo == TipoSacramento.BAUTISMO and campo in ("fecha_nacimiento", "lugar_nacimiento"):
+            setattr(partida, atributo, nuevo)
+            tocados.add("partida")
+
+    especificacion = FORMULARIOS[tipo].participantes
+    existentes = participantes_por_campo(partida, especificacion)
+    for campo, rol in especificacion:
+        if campo not in datos:
+            continue
+        nuevo, actual = datos[campo] or "", existentes[campo]
+        atributo = _PADRES_EN_PARTIDA.get(campo)
+        antes = getattr(partida, atributo) if atributo else (actual.nombre_texto if actual else "")
+        if antes != nuevo:
+            cambios[_ETIQUETAS_PARTICIPANTE.get(campo, campo)] = [antes, nuevo]
+            if atributo:
+                setattr(partida, atributo, nuevo)
+                tocados.add("partida")
+        # La fila de participante siempre queda igual al valor vigente.
+        if actual and nuevo:
+            if actual.nombre_texto != nuevo:
+                actual.nombre_texto = nuevo
+                actual.save(update_fields=["nombre_texto", "actualizado_en"])
+        elif actual and not nuevo:
+            actual.delete()
+        elif nuevo:
+            Participante.objects.create(
+                partida=partida, rol=rol, nombre_texto=nuevo, creado_por=usuario
+            )
+
+    if not cambios:
+        return {}
+
+    if partida.estado == Partida.Estado.VALIDADA and not usuario.has_perm(
+        "sacramentos.validar_partida"
+    ):
+        cambios["Estado"] = ["Validada", "Sin validar"]
+        partida.estado = Partida.Estado.BORRADOR
+        tocados.add("partida")
+    for donde in tocados - {"partida"}:
+        objetos[donde].save()
+    partida.save()
+    anios = [a for a in (partida.libro.anio_inicio, partida.fecha_sacramento.year) if a]
+    partida.libro.anio_inicio, partida.libro.anio_fin = (
+        min(anios),
+        max(partida.libro.anio_fin or 0, partida.fecha_sacramento.year),
+    )
+    partida.libro.save(update_fields=["anio_inicio", "anio_fin", "actualizado_en"])
+
+    cambio = CambioPartida.objects.create(partida=partida, usuario=usuario, cambios=cambios)
+    auditar(
+        Evento.Tipo.CAMBIO_DATOS,
+        request,
+        usuario=usuario,
+        objeto_tipo="Partida",
+        objeto_id=partida.pk,
+        detalle={
+            "accion": "editar",
+            "sacramento": tipo,
+            "campos": sorted(cambios),  # solo los nombres de los campos, no sus valores
+            "cambio": str(cambio.pk),
+        },
+    )
+    return cambios

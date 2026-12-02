@@ -14,6 +14,7 @@ urlpatterns = [
         "matrimonio/", views.BuscarView.as_view(tipo=TipoSacramento.MATRIMONIO), name="matrimonio"
     ),
     path("partida/<uuid:pk>/", views.FichaView.as_view(), name="ficha"),
+    path("partida/<uuid:pk>/editar/", views.EditarView.as_view(), name="editar"),
     path("anadir/", views.AnadirView.as_view(), name="anadir"),
     path(
         "anadir/bautizo/",

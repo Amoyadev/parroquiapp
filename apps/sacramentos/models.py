@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 
+from apps.auditoria.models import OperacionNoPermitida
 from apps.core.models import MarcaDemo, ModeloBase, nuevo_uuid
 from apps.core.rut import normalizar_rut, validador_rut
 from apps.core.scoping import ParroquiaScopedQuerySet
@@ -271,3 +272,41 @@ class CargaMasiva(models.Model):
 
     def __str__(self):
         return f"Carga {self.nombre_archivo} ({self.get_estado_display()})"
+
+
+class _CambioQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        raise OperacionNoPermitida("El historial de cambios no admite actualizaciones.")
+
+    def delete(self):
+        raise OperacionNoPermitida("El historial de cambios no admite borrado.")
+
+
+class CambioPartida(models.Model):
+    """Corrección hecha a una partida: quién, cuándo y qué valía antes (solo se agrega)."""
+
+    id = models.UUIDField(primary_key=True, default=nuevo_uuid, editable=False)
+    partida = models.ForeignKey(Partida, on_delete=models.PROTECT, related_name="cambios")
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    creado_en = models.DateTimeField(auto_now_add=True)
+    cambios = models.JSONField()  # {"Campo": ["antes", "después"]}
+
+    objects = _CambioQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "cambio de partida"
+        verbose_name_plural = "cambios de partida"
+        ordering = ["-creado_en"]
+
+    def __str__(self):
+        return f"Cambio de {self.creado_en:%d-%m-%Y %H:%M}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise OperacionNoPermitida("El historial de cambios no admite actualizaciones.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise OperacionNoPermitida("El historial de cambios no admite borrado.")

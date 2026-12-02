@@ -1,9 +1,40 @@
 {% extends "base.html" %}
 {% block titulo %}{{ form.titulo }} · Parroquiapp{% endblock %}
 {% block contenido %}
-<a class="enlace-volver" href="{% url 'anadir' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a Añadir</a>
+{% if modo_edicion %}
+  <a class="enlace-volver" href="{% url 'ficha' partida.pk %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a la ficha</a>
+{% else %}
+  <a class="enlace-volver" href="{% url 'anadir' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a Añadir</a>
+{% endif %}
 <h1 class="h3 titulo-parroquia mt-2 mb-1">{{ form.titulo }}</h1>
 <hr class="filete-dorado">
+
+{% if not modo_edicion and form.masivo_url %}
+<div class="banner-masivo">
+  <div>
+    <strong>¿Tiene muchos registros para ingresar?</strong>
+    <span class="d-block text-secondary">Súbalos todos juntos desde una planilla de Excel.</span>
+  </div>
+  <a class="btn btn-outline-secondary btn-lg" href="{{ form.masivo_url }}">
+    <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Agregar masivo (Excel)
+  </a>
+</div>
+{% endif %}
+
+{% if modo_edicion %}
+<div class="datos-fijos" role="note">
+  <p class="mb-2"><strong>Estos datos no se pueden modificar:</strong></p>
+  <dl class="mb-0">
+    {% for etiqueta, valor in fijos %}<dt>{{ etiqueta }}</dt><dd>{{ valor }}</dd>{% endfor %}
+  </dl>
+</div>
+{% if comparte_persona %}
+  <div class="alert alert-info" role="note">Esta persona tiene otros sacramentos registrados: si cambia su nombre, el cambio se verá también en ellos.</div>
+{% endif %}
+{% if partida.estado == "VALIDADA" %}
+  <div class="alert alert-warning" role="note">Esta partida está <strong>validada</strong>. Si la corrige alguien que no es el párroco, quedará de nuevo sin validar.</div>
+{% endif %}
+{% endif %}
 
 {% if form.sin_parroquia %}
   <div class="alert alert-warning" role="alert">
@@ -28,12 +59,12 @@
     </fieldset>
   {% endfor %}
 
-  <p class="text-secondary">El registro queda como <strong>borrador</strong> hasta que el párroco lo valide.</p>
+  {% if not modo_edicion %}<p class="text-secondary">El registro queda como <strong>borrador</strong> hasta que el párroco lo valide.</p>{% endif %}
   <div class="d-flex flex-wrap gap-3 mb-5">
     <button type="submit" class="btn btn-acento btn-lg px-5"{% if form.sin_parroquia %} disabled{% endif %}>
-      <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar registro
+      <i class="bi bi-check-lg" aria-hidden="true"></i> {% if modo_edicion %}Guardar cambios{% else %}Guardar registro{% endif %}
     </button>
-    <a class="btn btn-outline-secondary btn-lg" href="{% url 'anadir' %}">Cancelar</a>
+    <a class="btn btn-outline-secondary btn-lg" href="{% if modo_edicion %}{% url 'ficha' partida.pk %}{% else %}{% url 'anadir' %}{% endif %}">Cancelar</a>
   </div>
 </form>
 {% endblock %}

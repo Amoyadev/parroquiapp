@@ -13,14 +13,17 @@ from apps.auditoria.models import EventoAuditoria
 from apps.auditoria.servicios import busquedas_recientes, registrar
 from apps.certificados.constantes import MOTIVOS
 from apps.core.mixins import PermisoAuditadoMixin
-from apps.core.respuestas import no_encontrada
+from apps.core.respuestas import no_encontrada, prohibida
+from apps.core.rut import formatear_rut
 
 from .acceso import partida_visible
 from .busqueda import ORDEN, POR_PAGINA, buscar, interpretar_termino
 from .forms import BusquedaForm
 from .forms_anadir import FORMULARIOS
+from .forms_editar import FORMULARIOS_EDICION
 from .models import Participante, Partida, TipoSacramento
-from .registro import registrar_partida
+from .permisos import puede_editar
+from .registro import actualizar_partida, registrar_partida
 
 # Textos y nombre de URL por sacramento.
 META = {
@@ -231,6 +234,8 @@ class FichaView(LoginRequiredMixin, PermisoAuditadoMixin, View):
                 "otros": otros,
                 "motivos": MOTIVOS,
                 "puede_emitir": request.user.has_perm("sacramentos.emitir_certificado"),
+                "puede_editar": puede_editar(request.user, partida),
+                "historial": list(partida.cambios.select_related("usuario")[:10]),
             },
         )
 
@@ -279,4 +284,85 @@ class AnadirFormView(LoginRequiredMixin, PermisoAuditadoMixin, View):
             "El registro se guardó como borrador: el párroco lo validará. "
             "Puede revisarlo aquí abajo o añadir otro desde el botón «Añadir».",
         )
+        return redirect("ficha", pk=partida.pk)
+
+
+class EditarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
+    """Corrige una partida: todo salvo el RUT, la parroquia y el libro."""
+
+    permission_required = "sacramentos.view_partida"
+
+    def _preparar(self, request, pk):
+        partida = partida_visible(request, pk)
+        if partida is None:
+            return None, no_encontrada(request)
+        if not puede_editar(request.user, partida):
+            registrar(
+                EventoAuditoria.Tipo.ACCESO_DENEGADO,
+                request,
+                objeto_tipo="Partida",
+                objeto_id=partida.pk,
+                detalle={"accion": "editar"},
+            )
+            return None, prohibida(request)
+        return partida, None
+
+    def _mostrar(self, request, partida, form):
+        persona = partida.persona
+        if partida.tipo_sacramento == TipoSacramento.MATRIMONIO:
+            ruts = [
+                ("RUT del primer contrayente", partida.contrayente_1.rut),
+                ("RUT del segundo contrayente", partida.contrayente_2.rut),
+            ]
+        else:
+            ruts = [("RUT", persona.rut)]
+        fijos = [
+            ("Parroquia", partida.libro.parroquia.nombre),
+            ("Libro", partida.libro.numero),
+            *[(et, formatear_rut(r) if r else "No registrado") for et, r in ruts],
+        ]
+        comparte_persona = (
+            partida.tipo_sacramento != TipoSacramento.MATRIMONIO
+            and Partida.objects.filter(persona=persona).exclude(pk=partida.pk).exists()
+        )
+        return render(
+            request,
+            "sacramentos/anadir_formulario.html",
+            {
+                "form": form,
+                "partida": partida,
+                "modo_edicion": True,
+                "fijos": fijos,
+                "comparte_persona": comparte_persona,
+                "nav_activo": META[partida.tipo_sacramento]["nav"],
+            },
+        )
+
+    def get(self, request, pk):
+        partida, error = self._preparar(request, pk)
+        if error:
+            return error
+        form = FORMULARIOS_EDICION[partida.tipo_sacramento](instance=partida, usuario=request.user)
+        return self._mostrar(request, partida, form)
+
+    def post(self, request, pk):
+        partida, error = self._preparar(request, pk)
+        if error:
+            return error
+        form = FORMULARIOS_EDICION[partida.tipo_sacramento](
+            request.POST, instance=partida, usuario=request.user
+        )
+        if not form.is_valid():
+            return self._mostrar(request, partida, form)
+        cambios = actualizar_partida(partida, form.cleaned_data, request.user, request)
+        if not cambios:
+            messages.info(request, "No hubo cambios que guardar.")
+        else:
+            messages.success(request, "Los cambios se guardaron y quedaron en el historial.")
+            if "Estado" in cambios:
+                messages.warning(
+                    request,
+                    "La partida estaba validada: vuelve a quedar sin validar "
+                    "hasta que el párroco la revise.",
+                )
         return redirect("ficha", pk=partida.pk)
