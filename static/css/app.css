@@ -475,3 +475,24 @@ body {
   font-weight: 600;
   color: #b02a37;
 }
+/* ---- Carga desde Excel ---- */
+.tarjeta-accion-excel {
+  border-top-color: var(--dorado);
+}
+.tarjeta-accion-excel i {
+  color: #8a6a35;
+}
+.paso-titulo {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  color: var(--carbon);
+  margin-bottom: 0.6rem;
+}
+.tabla-vista-previa {
+  font-size: 1rem;
+}
+.tabla-vista-previa th {
+  color: #6c757d;
+  font-weight: 600;
+  white-space: nowrap;
+}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titulo %}Carga desde Excel · Parroquiapp{% endblock %}
+{% block contenido %}
+<a class="enlace-volver" href="{% url 'anadir' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a Añadir</a>
+<h1 class="h3 titulo-parroquia mt-2 mb-1">Cargar bautizos desde Excel</h1>
+<hr class="filete-dorado">
+<p class="text-secondary">Para ingresar muchos bautizos de una vez. Primero se revisa todo y recién después se guarda.</p>
+
+{% if form.sin_parroquia %}
+  <div class="alert alert-warning" role="alert">
+    Su cuenta no tiene una parroquia asignada, por eso no puede cargar registros.
+    Pida al administrador que se la asigne.
+  </div>
+{% elif form.errors %}
+  <div class="alert alert-danger" role="alert"><strong>Revise los datos.</strong> Hay algo que corregir, está marcado en rojo.</div>
+{% endif %}
+
+<div class="formulario-anadir">
+  <section class="seccion-formulario">
+    <h2 class="paso-titulo">Paso 1 · Descargue la plantilla</h2>
+    <p>Es una planilla de Excel con las columnas ya armadas. Complete <strong>una fila por cada bautizo</strong>
+       y no cambie los títulos de la primera fila.</p>
+    <a class="btn btn-outline-secondary btn-lg" href="{% url 'anadir_excel_plantilla' %}">
+      <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Descargar plantilla de Excel
+    </a>
+    <details class="mt-3">
+      <summary>¿Qué va en cada columna?</summary>
+      <ul class="mt-2 mb-0">
+        <li><strong>N.º</strong>, <strong>Fecha de Bautismo</strong> y <strong>Nombre del Bautizado</strong> son obligatorios.</li>
+        <li>Nombre: los nombres y luego los dos apellidos. Ej.: <em>Juan Carlos Soto Valdés</em>.</li>
+        <li>Padres y Padrinos: dos nombres separados por «y». Ej.: <em>Manuel Soto y Rosa Valdés</em>.</li>
+        <li>Fechas: día/mes/año. Ej.: <em>05/01/1929</em>.</li>
+        <li>Folio, RUT, nacimiento y sacerdote son opcionales.</li>
+      </ul>
+    </details>
+  </section>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <section class="seccion-formulario">
+      <h2 class="paso-titulo">Paso 2 · Suba la planilla completada</h2>
+      <div class="row g-3">
+        <div class="col-12 col-md-8">
+          <label class="form-label" for="{{ form.parroquia.id_for_label }}">{{ form.parroquia.label }}</label>
+          {{ form.parroquia }}
+          {% for e in form.parroquia.errors %}<div class="error-campo" role="alert">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label" for="{{ form.libro.id_for_label }}">{{ form.libro.label }}</label>
+          {{ form.libro }}
+          <div class="form-text">{{ form.libro.help_text }}</div>
+          {% for e in form.libro.errors %}<div class="error-campo" role="alert">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.archivo.id_for_label }}">{{ form.archivo.label }}</label>
+          {{ form.archivo }}
+          <div class="form-text">{{ form.archivo.help_text }}</div>
+          {% for e in form.archivo.errors %}<div class="error-campo" role="alert">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+    </section>
+    <p class="text-secondary">Paso 3 · En la pantalla siguiente verá cómo quedarían los registros y podrá confirmar o cancelar.</p>
+    <button type="submit" class="btn btn-acento btn-lg px-5 mb-5"{% if form.sin_parroquia %} disabled{% endif %}>
+      <i class="bi bi-search" aria-hidden="true"></i> Revisar planilla
+    </button>
+  </form>
+</div>
+{% endblock %}

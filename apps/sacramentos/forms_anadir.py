@@ -285,3 +285,49 @@ FORMULARIOS = {
     TipoSacramento.CONFIRMACION: AnadirConfirmacionForm,
     TipoSacramento.MATRIMONIO: AnadirMatrimonioForm,
 }
+
+
+class SubirExcelForm(forms.Form):
+    """Parroquia, libro y archivo de la carga masiva de bautizos."""
+
+    parroquia = forms.ModelChoiceField(
+        label="Parroquia",
+        queryset=Parroquia.objects.none(),
+        empty_label=None,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    libro = forms.IntegerField(
+        label="Libro N°",
+        min_value=1,
+        max_value=99999,
+        help_text="Todas las filas de la planilla se guardan en este libro.",
+        widget=forms.NumberInput(attrs={"class": "form-control"}),
+    )
+    archivo = forms.FileField(
+        label="Planilla completada",
+        help_text="Archivo .xlsx de hasta 2 MB y 2.000 filas.",
+        widget=forms.ClearableFileInput(attrs={"class": "form-control", "accept": ".xlsx"}),
+    )
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["parroquia"].queryset = usuario.parroquias.filter(activa=True)
+        self.sin_parroquia = not self.fields["parroquia"].queryset.exists()
+        self.datos_archivo = None
+
+    def clean_archivo(self):
+        from .excel import ArchivoInvalido, validar_archivo
+
+        archivo = self.cleaned_data["archivo"]
+        try:
+            self.datos_archivo = validar_archivo(archivo)
+        except ArchivoInvalido as error:
+            raise forms.ValidationError(str(error)) from error
+        return archivo
+
+    def full_clean(self):
+        super().full_clean()
+        for nombre in self.errors:
+            if nombre in self.fields:
+                atributos = self.fields[nombre].widget.attrs
+                atributos["class"] = f"{atributos.get('class', '')} is-invalid".strip()

@@ -6,13 +6,14 @@ Una línea física que no empieza con ``<dígitos><TAB>`` es continuación del r
 """
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 
 from django.db import transaction
 
 from apps.auditoria.models import EventoAuditoria
 from apps.auditoria.servicios import registrar
+from apps.core.rut import normalizar_rut
 
 from .models import Libro, Participante, PartidaBautismo, Persona, TipoSacramento
 
@@ -37,6 +38,26 @@ class FilaBautismo:
     sacerdote: str
     texto_original: str
     advertencias: list[str] = field(default_factory=list)
+    # Opcionales: los trae la planilla Excel; el TSV histórico no.
+    folio: str = ""
+    rut: str = ""
+    fecha_nacimiento: date | None = None
+    lugar_nacimiento: str = ""
+
+    def a_dict(self):
+        d = asdict(self)
+        d["fecha"] = self.fecha.isoformat()
+        d["fecha_nacimiento"] = self.fecha_nacimiento.isoformat() if self.fecha_nacimiento else None
+        return d
+
+    @classmethod
+    def de_dict(cls, d):
+        d = dict(d)
+        d["fecha"] = date.fromisoformat(d["fecha"])
+        d["fecha_nacimiento"] = (
+            date.fromisoformat(d["fecha_nacimiento"]) if d.get("fecha_nacimiento") else None
+        )
+        return cls(**d)
 
 
 @dataclass
@@ -101,7 +122,14 @@ def parsear_registro(linea, registro):
     if len(campos) < 6:
         advertencias.append(f"faltan {6 - len(campos)} columna(s) al final")
         campos += [""] * (6 - len(campos))
-    numero_txt, fecha_txt, nombre, padres, padrinos, sacerdote = campos
+    return construir_fila(linea, *campos, advertencias=advertencias)
+
+
+def construir_fila(
+    linea, numero_txt, fecha_txt, nombre, padres, padrinos, sacerdote, advertencias=None
+):
+    """Valida y convierte los seis campos básicos en una FilaBautismo (TSV y Excel)."""
+    advertencias = list(advertencias or [])
     try:
         numero = int(numero_txt)
     except ValueError:
@@ -133,7 +161,7 @@ def parsear_registro(linea, registro):
         padres=lista_padres,
         padrinos=lista_padrinos,
         sacerdote=sacerdote,
-        texto_original=" | ".join(campos),
+        texto_original=" | ".join([numero_txt, fecha_txt, nombre, padres, padrinos, sacerdote]),
         advertencias=advertencias,
     )
 
@@ -155,16 +183,47 @@ def parsear_texto(texto):
     return filas, errores
 
 
-def _participantes(partida, fila):
+def _persona(fila, usuario, es_demo):
+    """Reutiliza a la persona si ya existe con ese RUT; si no, la crea."""
+    rut = normalizar_rut(fila.rut) if fila.rut else None
+    if rut:
+        existente = Persona.objects.filter(rut=rut).first()
+        if existente:
+            return existente
+    return Persona.objects.create(
+        nombres=fila.nombres,
+        apellido_paterno=fila.apellido_paterno,
+        apellido_materno=fila.apellido_materno,
+        rut=rut,
+        fecha_nacimiento=fila.fecha_nacimiento,
+        lugar_nacimiento=fila.lugar_nacimiento,
+        es_demo=es_demo,
+        creado_por=usuario,
+    )
+
+
+def _participantes(partida, fila, usuario=None):
     roles_padres = (Participante.Rol.PADRE, Participante.Rol.MADRE)
     roles_padrinos = (Participante.Rol.PADRINO, Participante.Rol.MADRINA)
     pares = list(zip(roles_padres, fila.padres, strict=False)) + list(
         zip(roles_padrinos, fila.padrinos, strict=False)
     )
-    return [Participante(partida=partida, rol=rol, nombre_texto=nombre) for rol, nombre in pares]
+    return [
+        Participante(partida=partida, rol=rol, nombre_texto=nombre, creado_por=usuario)
+        for rol, nombre in pares
+    ]
 
 
-def importar_filas(filas, parroquia, numero_libro, dry_run=False):
+def importar_filas(
+    filas,
+    parroquia,
+    numero_libro,
+    dry_run=False,
+    usuario=None,
+    es_demo=True,
+    origen="importar_bautizos",
+    request=None,
+):
     """Importa las filas en una sola transacción. En dry_run no escribe nada."""
     resultado = Resultado(leidas=len(filas))
     libro = Libro.objects.filter(
@@ -192,7 +251,8 @@ def importar_filas(filas, parroquia, numero_libro, dry_run=False):
                 numero=numero_libro,
                 anio_inicio=min(anios),
                 anio_fin=max(anios),
-                es_demo=True,
+                es_demo=es_demo,
+                creado_por=usuario,
             )
         else:
             libro.anio_inicio = min(filter(None, [libro.anio_inicio, *anios]))
@@ -200,16 +260,11 @@ def importar_filas(filas, parroquia, numero_libro, dry_run=False):
             libro.save()
         participantes = []
         for f in nuevas:
-            persona = Persona.objects.create(
-                nombres=f.nombres,
-                apellido_paterno=f.apellido_paterno,
-                apellido_materno=f.apellido_materno,
-                es_demo=True,
-            )
+            persona = _persona(f, usuario, es_demo)
             partida = PartidaBautismo.objects.create(
                 libro=libro,
                 numero_partida=f.numero,
-                folio=None,
+                folio=f.folio or None,
                 fecha_sacramento=f.fecha,
                 ministro=f.sacerdote,
                 persona=persona,
@@ -218,16 +273,21 @@ def importar_filas(filas, parroquia, numero_libro, dry_run=False):
                 estado=PartidaBautismo.Estado.BORRADOR,
                 nombre_padre=f.padres[0] if f.padres else "",
                 nombre_madre=f.padres[1] if len(f.padres) > 1 else "",
-                es_demo=True,
+                fecha_nacimiento=f.fecha_nacimiento,
+                lugar_nacimiento=f.lugar_nacimiento,
+                es_demo=es_demo,
+                creado_por=usuario,
             )
-            participantes.extend(_participantes(partida, f))
+            participantes.extend(_participantes(partida, f, usuario))
         Participante.objects.bulk_create(participantes)
         registrar(
             EventoAuditoria.Tipo.CAMBIO_DATOS,
+            request,
+            usuario=usuario,
             objeto_tipo="Libro",
             objeto_id=libro.pk,
             detalle={
-                "origen": "importar_bautizos",
+                "origen": origen,
                 "filas_leidas": resultado.leidas,
                 "partidas_creadas": resultado.nuevas,
                 "con_advertencias": resultado.con_advertencias,

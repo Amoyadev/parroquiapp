@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}Carga desde Excel · Parroquiapp{% endblock %}
+{% block contenido %}
+<a class="enlace-volver" href="{% url 'anadir' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a Añadir</a>
+<h1 class="h3 titulo-parroquia mt-2 mb-1">
+  {% if pendiente %}Revise antes de guardar{% elif carga.estado == "APLICADA" %}Carga aplicada{% else %}Carga cancelada{% endif %}
+</h1>
+<hr class="filete-dorado">
+<p class="text-secondary">Archivo: <strong>{{ carga.nombre_archivo }}</strong> · {{ carga.parroquia.nombre }} · Libro {{ carga.libro_numero|unlocalize }}</p>
+
+<div class="row g-3 mb-4">
+  {% if carga.estado == "APLICADA" %}
+    <div class="col-6 col-lg-3"><div class="card tarjeta-conteo h-100"><div class="card-body"><div class="text-secondary">Registros guardados</div><div class="cifra">{{ carga.resumen.creadas|unlocalize }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card tarjeta-conteo h-100"><div class="card-body"><div class="text-secondary">Ya existían (omitidos)</div><div class="cifra">{{ carga.resumen.omitidas|unlocalize }}</div></div></div></div>
+  {% else %}
+    <div class="col-6 col-lg-3"><div class="card tarjeta-conteo h-100"><div class="card-body"><div class="text-secondary">Filas leídas</div><div class="cifra">{{ carga.resumen.leidas|unlocalize }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card tarjeta-conteo tarjeta-total h-100"><div class="card-body"><div class="text-secondary">{% if carga.errores %}Filas correctas{% else %}Se guardarían{% endif %}</div><div class="cifra cifra-total">{{ carga.resumen.nuevas|unlocalize }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card tarjeta-conteo h-100"><div class="card-body"><div class="text-secondary">Ya existen (se omiten)</div><div class="cifra">{{ carga.resumen.omitidas|unlocalize }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card tarjeta-conteo h-100"><div class="card-body"><div class="text-secondary">Con errores</div><div class="cifra">{{ carga.resumen.errores|unlocalize }}</div></div></div></div>
+  {% endif %}
+</div>
+
+{% if carga.estado == "APLICADA" %}
+  <div class="alert alert-success" role="status">Los registros quedaron como <strong>borrador</strong> hasta que el párroco los valide.</div>
+  <a class="btn btn-acento btn-lg" href="{% url 'bautizos' %}">Ver bautizos</a>
+  <a class="btn btn-outline-secondary btn-lg" href="{% url 'anadir_excel' %}">Cargar otra planilla</a>
+{% elif not pendiente %}
+  <p>No se guardó ningún registro.</p>
+  <a class="btn btn-outline-secondary btn-lg" href="{% url 'anadir_excel' %}">Cargar otra planilla</a>
+{% else %}
+  {% if carga.errores %}
+    <div class="alert alert-danger" role="alert">
+      <strong>No se puede guardar todavía.</strong> Corrija estas filas en la planilla y vuelva a subirla.
+      No se guarda nada mientras haya errores.
+    </div>
+    <div class="card mb-4"><div class="card-body">
+      <h2 class="h5">Qué corregir</h2>
+      <ul class="mb-0">
+        {% for fila, motivo in errores %}<li>Fila <strong>{{ fila|unlocalize }}</strong> de Excel: {{ motivo }}.</li>{% endfor %}
+      </ul>
+      {% if hay_mas_errores %}<p class="text-secondary mt-2 mb-0">Se muestran los primeros {{ errores|length }} errores.</p>{% endif %}
+    </div></div>
+  {% elif carga.resumen.nuevas == 0 %}
+    <div class="alert alert-warning" role="alert">Todas las partidas de la planilla ya existen en este libro; no hay nada nuevo que guardar.</div>
+  {% else %}
+    <div class="alert alert-info" role="status">
+      {% if carga.resumen.libro_nuevo %}Se creará el <strong>Libro {{ carga.libro_numero|unlocalize }}</strong>. {% endif %}
+      {% if carga.resumen.con_advertencias %}{{ carga.resumen.con_advertencias|unlocalize }} fila(s) tienen datos incompletos y están marcadas «Revisar»; igual se guardan. {% endif %}
+      Si todo se ve bien, confirme.
+    </div>
+  {% endif %}
+
+  {% if filas %}
+  <div class="card mb-4"><div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 tabla-vista-previa">
+        <thead><tr><th>N.º</th><th>Fecha</th><th>Bautizado</th><th>Padres</th><th>Padrinos</th><th>Sacerdote</th><th>Estado</th></tr></thead>
+        <tbody>
+          {% for f, existe in filas %}
+          <tr>
+            <td>{{ f.numero|unlocalize }}</td>
+            <td class="text-nowrap">{{ f.fecha|date:"d-m-Y" }}</td>
+            <td>{{ f.nombres }} {{ f.apellido_paterno }} {{ f.apellido_materno }}</td>
+            <td>{{ f.padres|join:" y " }}</td>
+            <td>{{ f.padrinos|join:" y " }}</td>
+            <td>{{ f.sacerdote }}</td>
+            <td>
+              {% if existe %}<span class="badge text-bg-secondary">Ya existe</span>
+              {% elif f.advertencias %}<span class="badge text-bg-warning" title="{{ f.advertencias|join:'; ' }}">Revisar</span>
+              {% else %}<span class="badge text-bg-success">Nuevo</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div></div>
+  {% if hay_mas_filas %}<p class="text-secondary">Se muestran las primeras {{ filas|length }} filas de {{ carga.resumen.validas|unlocalize }}.</p>{% endif %}
+  {% endif %}
+
+  <div class="d-flex flex-wrap gap-3 mb-5">
+    {% if puede_aplicar %}
+    <form method="post" action="{% url 'anadir_excel_confirmar' carga.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-acento btn-lg px-5">
+        <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar {{ carga.resumen.nuevas|unlocalize }} registros
+      </button>
+    </form>
+    {% endif %}
+    <form method="post" action="{% url 'anadir_excel_cancelar' carga.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary btn-lg">Cancelar</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

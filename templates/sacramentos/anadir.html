@@ -6,25 +6,32 @@
 <p class="lead text-secondary">¿Qué desea registrar?</p>
 
 <div class="row g-4 mt-1">
-  <div class="col-12 col-md-6 col-xl-4">
+  <div class="col-12 col-md-6">
     <a class="tarjeta-accion" href="{% url 'anadir_bautizo' %}">
       <i class="bi bi-droplet" aria-hidden="true"></i>
       <span class="tarjeta-accion-titulo">Un bautizo</span>
       <span class="tarjeta-accion-texto">Ingresar una partida de bautismo, completando un formulario.</span>
     </a>
   </div>
-  <div class="col-12 col-md-6 col-xl-4">
+  <div class="col-12 col-md-6">
     <a class="tarjeta-accion" href="{% url 'anadir_confirmacion' %}">
       <i class="bi bi-fire" aria-hidden="true"></i>
       <span class="tarjeta-accion-titulo">Una confirmación</span>
       <span class="tarjeta-accion-texto">Ingresar una partida de confirmación.</span>
     </a>
   </div>
-  <div class="col-12 col-md-6 col-xl-4">
+  <div class="col-12 col-md-6">
     <a class="tarjeta-accion" href="{% url 'anadir_matrimonio' %}">
       <i class="bi bi-heart" aria-hidden="true"></i>
       <span class="tarjeta-accion-titulo">Un matrimonio</span>
       <span class="tarjeta-accion-texto">Ingresar una partida de matrimonio.</span>
+    </a>
+  </div>
+  <div class="col-12 col-md-6">
+    <a class="tarjeta-accion tarjeta-accion-excel" href="{% url 'anadir_excel' %}">
+      <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
+      <span class="tarjeta-accion-titulo">Muchos bautizos a la vez (Excel)</span>
+      <span class="tarjeta-accion-texto">Subir una planilla con varias partidas. Se revisa antes de guardar.</span>
     </a>
   </div>
 </div>

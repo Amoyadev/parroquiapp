@@ -1,9 +1,10 @@
 """Modelo sacramental (spec §4.3). Herencia multitabla: Partida + una hija por sacramento."""
 
+from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 
-from apps.core.models import MarcaDemo, ModeloBase
+from apps.core.models import MarcaDemo, ModeloBase, nuevo_uuid
 from apps.core.rut import normalizar_rut, validador_rut
 from apps.core.scoping import ParroquiaScopedQuerySet
 from apps.core.texto import normalizar_nombre
@@ -229,3 +230,44 @@ class NotaMarginal(ModeloBase):
 
     def __str__(self):
         return f"{self.get_tipo_display()} {self.fecha or ''}"
+
+
+class CargaMasiva(models.Model):
+    """Una planilla Excel subida: se revisa (vista previa) y recién entonces se aplica.
+
+    Mientras está pendiente guarda las filas leídas; al aplicarse o cancelarse se vacían
+    (los datos personales ya quedaron en las partidas, o se descartan).
+    """
+
+    class Estado(models.TextChoices):
+        PREVISUALIZADA = "PREVISUALIZADA", "Pendiente de confirmar"
+        APLICADA = "APLICADA", "Aplicada"
+        CANCELADA = "CANCELADA", "Cancelada"
+
+    id = models.UUIDField(primary_key=True, default=nuevo_uuid, editable=False)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    parroquia = models.ForeignKey(
+        "territorial.Parroquia", on_delete=models.PROTECT, related_name="cargas"
+    )
+    tipo_sacramento = models.CharField(
+        max_length=15, choices=TipoSacramento.choices, default=TipoSacramento.BAUTISMO
+    )
+    libro_numero = models.PositiveIntegerField()
+    nombre_archivo = models.CharField(max_length=150)
+    sha256 = models.CharField(max_length=64)
+    estado = models.CharField(max_length=15, choices=Estado.choices, default=Estado.PREVISUALIZADA)
+    filas = models.JSONField(default=list)
+    errores = models.JSONField(default=list)
+    resumen = models.JSONField(default=dict)
+    creado_en = models.DateTimeField(auto_now_add=True)
+    aplicada_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "carga masiva"
+        verbose_name_plural = "cargas masivas"
+        ordering = ["-creado_en"]
+
+    def __str__(self):
+        return f"Carga {self.nombre_archivo} ({self.get_estado_display()})"
