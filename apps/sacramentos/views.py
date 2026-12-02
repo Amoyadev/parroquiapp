@@ -61,7 +61,7 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
     tipo = None
     CAMPOS_BUSQUEDA = (
         "q", "parroquia", "presbitero", "libro", "partida", "padres", "padrino", "testigo",
-        "anio_desde", "anio_hasta"
+        "fecha_desde", "fecha_hasta"
     )  # fmt: skip
 
     def get(self, request):
@@ -90,8 +90,8 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
                 self.tipo,
                 datos["q"],
                 parroquia=datos["parroquia"],
-                anio_desde=datos["anio_desde"],
-                anio_hasta=datos["anio_hasta"],
+                fecha_desde=datos["fecha_desde"],
+                fecha_hasta=datos["fecha_hasta"],
                 presbitero=datos["presbitero"],
                 libro=datos["libro"],
                 partida=datos["partida"],
@@ -116,8 +116,8 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
                     "padres": datos.get("padres", ""),
                     "padrino": datos.get("padrino", ""),
                     "testigo": datos.get("testigo", ""),
-                    "anio_desde": datos["anio_desde"],
-                    "anio_hasta": datos["anio_hasta"],
+                    "fecha_desde": str(datos["fecha_desde"] or ""),
+                    "fecha_hasta": str(datos["fecha_hasta"] or ""),
                     "resultados": paginador.count,
                     "pagina": pagina.number,
                 },

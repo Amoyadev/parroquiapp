@@ -1,3 +1,5 @@
+from datetime import date
+
 from django import forms
 
 from apps.core.texto import limpiar_texto
@@ -70,19 +72,19 @@ class BusquedaForm(forms.Form):
         max_length=100,
         widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej.: Pedro Rojas"}),
     )
-    anio_desde = forms.IntegerField(
-        label="Año desde",
+    fecha_desde = forms.DateField(
+        label="Desde (fecha)",
         required=False,
-        min_value=1500,
-        max_value=2100,
-        widget=forms.NumberInput(attrs={"class": "form-control"}),
+        min_value=date(1500, 1, 1),
+        max_value=date(2100, 12, 31),
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
-    anio_hasta = forms.IntegerField(
-        label="Año hasta",
+    fecha_hasta = forms.DateField(
+        label="Hasta (fecha)",
         required=False,
-        min_value=1500,
-        max_value=2100,
-        widget=forms.NumberInput(attrs={"class": "form-control"}),
+        min_value=date(1500, 1, 1),
+        max_value=date(2100, 12, 31),
+        widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
     )
 
     def __init__(self, *args, usuario, tipo=None, **kwargs):
@@ -121,9 +123,9 @@ class BusquedaForm(forms.Form):
 
     def clean(self):
         datos = super().clean()
-        desde, hasta = datos.get("anio_desde"), datos.get("anio_hasta")
+        desde, hasta = datos.get("fecha_desde"), datos.get("fecha_hasta")
         if desde and hasta and desde > hasta:
-            raise forms.ValidationError("El año inicial no puede ser mayor que el final.")
+            raise forms.ValidationError("La fecha inicial no puede ser posterior a la final.")
         if not self.errors:
             # Para no entregar listados completos hace falta un dato que acote la búsqueda.
             acota = (

@@ -121,7 +121,7 @@ def test_minimo_de_caracteres(cliente):
 def test_filtro_por_anio(cliente, parroquia):
     bautismo(parroquia, fecha_sacramento=date(1950, 1, 1))
     bautismo(parroquia, nombres="José Luis", fecha_sacramento=date(1990, 1, 1))
-    html = buscar(cliente, "bautizos", q="jose", anio_desde=1980).content.decode()
+    html = buscar(cliente, "bautizos", q="jose", fecha_desde="1980-01-01").content.decode()
     assert "José Luis" in html and "José Antonio" not in html
 
 
@@ -296,3 +296,13 @@ def test_limite_de_busquedas_se_muestra_tambien_en_htmx(cliente, settings):
     r = cliente.get(reverse("bautizos"), {"q": "perez"}, headers={"HX-Request": "true"})
     assert r.status_code == 200 and "demasiadas búsquedas" in r.content.decode()
     assert "<html" not in r.content.decode()
+
+
+def test_filtro_por_rango_de_fechas_con_calendario(cliente, parroquia):
+    bautismo(parroquia, nombres="Ana", fecha_sacramento=date(1990, 3, 10))
+    bautismo(parroquia, nombres="Ana Luz", fecha_sacramento=date(1990, 8, 10))
+    r = buscar(cliente, "bautizos", q="ana", fecha_desde="1990-06-01", fecha_hasta="1990-12-31")
+    html = r.content.decode()
+    assert "Ana Luz" in html and "1 resultado" in html and 'type="date"' in html
+    malo = buscar(cliente, "bautizos", q="ana", fecha_desde="1990-12-31", fecha_hasta="1990-01-01")
+    assert "posterior" in malo.content.decode()

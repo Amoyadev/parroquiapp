@@ -97,7 +97,7 @@ def test_los_filtros_se_combinan_con_el_nombre(cliente, parroquia):
         {},
         {"q": ""},
         {"libro": 5},
-        {"anio_desde": 1990},
+        {"fecha_desde": "1990-01-01"},
         {"presbitero": "ab"},
         {"padres": "ab"},
         {"partida": 3},

@@ -429,3 +429,4 @@ cuidar las sesiones para que los cambios no queden «dentro», no haya errores y
 - Validación: barra fija con botón verde grande «Validar los N seleccionados» (activo al marcar), confirmación al pulsar; el origen del ingreso se muestra solo en desarrollo.
 - Carrusel: se retiró el retrato 8 (queda en seis imágenes).
 - Búsqueda: confirmación filtra por «Padrino o madrina» y matrimonio por «Testigo» (se acotan con ese dato).
+- Búsqueda: «Año desde/hasta» pasó a «Desde/Hasta (fecha)» con calendario del navegador (type=date).

@@ -81,8 +81,8 @@ def buscar(
     tipo,
     termino="",
     parroquia=None,
-    anio_desde=None,
-    anio_hasta=None,
+    fecha_desde=None,
+    fecha_hasta=None,
     presbitero="",
     libro=None,
     partida=None,
@@ -121,10 +121,10 @@ def buscar(
 
     if parroquia is not None:
         qs = qs.filter(libro__parroquia=parroquia)
-    if anio_desde:
-        qs = qs.filter(fecha_sacramento__year__gte=anio_desde)
-    if anio_hasta:
-        qs = qs.filter(fecha_sacramento__year__lte=anio_hasta)
+    if fecha_desde:
+        qs = qs.filter(fecha_sacramento__gte=fecha_desde)
+    if fecha_hasta:
+        qs = qs.filter(fecha_sacramento__lte=fecha_hasta)
     if presbitero:
         qs = qs.filter(ministro__unaccent__icontains=normalizar_nombre(presbitero))
     if libro:
