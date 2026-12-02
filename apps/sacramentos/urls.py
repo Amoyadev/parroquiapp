@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_excel, views_filas
+from . import views, views_excel, views_filas, views_validar
 from .models import TipoSacramento
 
 urlpatterns = [
@@ -76,4 +76,17 @@ urlpatterns = [
     ),
     path("anadir/fila/<uuid:pk>/", views_filas.FilaView.as_view(), name="fila"),
     path("anadir/fila/<uuid:pk>/editar/", views_filas.FilaEditarView.as_view(), name="fila_editar"),
+    path("validar/", views_validar.ColaView.as_view(), name="validar"),
+    path("validar/varios/", views_validar.ValidarVariosView.as_view(), name="validar_varios"),
+    path("validar/<uuid:pk>/", views_validar.RevisarView.as_view(), name="revisar"),
+    path(
+        "validar/<uuid:pk>/confirmar/",
+        views_validar.ConfirmarView.as_view(),
+        name="validar_confirmar",
+    ),
+    path(
+        "validar/<uuid:pk>/rechazar/",
+        views_validar.RechazarView.as_view(),
+        name="validar_rechazar",
+    ),
 ]

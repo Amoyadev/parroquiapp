@@ -28,6 +28,8 @@ MATRIZ = {
     ("informacion", "get"): [200, 200, 200, 200],
     ("editar", "get"): [403, 200, 200, 403],  # el digitador solo edita sus borradores
     ("fila", "get"): [403, 200, 200, 200],
+    ("validar", "get"): [403, 200, 403, 403],  # solo el párroco
+    ("revisar", "get"): [403, 200, 403, 403],
     ("anadir_excel_confirmacion", "get"): [403, 200, 200, 200],
     ("anadir_excel_matrimonio", "get"): [403, 200, 200, 200],
     ("anadir_excel_plantilla_confirmacion", "get"): [403, 200, 200, 200],
@@ -47,7 +49,7 @@ def escenario():
 
 
 def _url(nombre, partida, emision):
-    if nombre in ("ficha", "emitir", "editar", "fila"):
+    if nombre in ("ficha", "emitir", "editar", "fila", "revisar"):
         return reverse(nombre, args=[partida.pk])
     if nombre == "certificado":
         return reverse(nombre, args=[emision.pk])

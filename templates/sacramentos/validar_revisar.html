@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load l10n formato %}
+{% block titulo %}Revisar para validar · Parroquiapp{% endblock %}
+{% block contenido %}
+<a class="enlace-volver" href="{% url 'validar' %}?tipo={{ partida.tipo_sacramento }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a la lista por validar</a>
+<h1 class="h3 titulo-parroquia mt-2 mb-1">Revisar para validar</h1>
+<p class="text-secondary mb-3">Quedan <strong>{{ pendientes_mismo_tipo|unlocalize }}</strong> registro{{ pendientes_mismo_tipo|pluralize }} por validar en {{ meta.titulo|lower }}.</p>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card ficha shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h4 titulo-parroquia mb-1">
+          {% if partida.tipo_sacramento == "MATRIMONIO" %}{{ partida.contrayente_1.nombre_completo }} y {{ partida.contrayente_2.nombre_completo }}{% else %}{{ partida.persona.nombre_completo }}{% endif %}
+        </h2>
+        <div class="text-secondary">
+          Libro {{ partida.libro.numero|unlocalize }}{% if partida.folio %} · Folio {{ partida.folio }}{% endif %}
+          · Partida N° {{ partida.numero_partida|unlocalize }} · {{ partida.libro.parroquia.nombre }}
+        </div>
+        <hr class="filete-dorado">
+        {% include "sacramentos/_datos_partida.html" %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <aside class="panel-revision">
+      <h2 class="h5 titulo-parroquia">Control del registro</h2>
+      <dl class="panel-revision-datos">
+        <dt>Estado</dt><dd><span class="badge text-bg-light border">Sin validar</span></dd>
+        <dt>Añadido por</dt><dd>{{ partida.creado_por.nombre_visible|default:"No consta" }}</dd>
+        <dt>Añadido el</dt><dd>{{ partida.creado_en|date:"d-m-Y H:i" }}</dd>
+        <dt>Origen</dt><dd>{% if origen_planilla %}Planilla / transcripción{% elif partida.creado_por %}Formulario{% else %}No consta{% endif %}</dd>
+      </dl>
+      {% if origen_planilla %}
+        <details class="mb-3">
+          <summary>Texto original transcrito</summary>
+          <p class="texto-original">{{ partida.texto_transcrito }}</p>
+        </details>
+      {% endif %}
+      <p class="recordatorio">Compare con el libro parroquial: <strong>nombre, fecha del sacramento y número de partida</strong>.</p>
+
+      <form method="post" action="{% url 'validar_confirmar' partida.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-validar btn-lg w-100">
+          <i class="bi bi-patch-check" aria-hidden="true"></i> Validar: el sacramento se realizó
+        </button>
+      </form>
+
+      <div class="panel-revision-acciones">
+        {% if puede_editar %}<a class="btn btn-outline-secondary" href="{% url 'editar' partida.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Corregir datos antes</a>{% endif %}
+        {% if siguiente_pendiente %}<a class="btn btn-outline-secondary" href="{% url 'revisar' siguiente_pendiente.pk %}">Saltar al siguiente <i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% endif %}
+      </div>
+
+      <details class="rechazo mt-3">
+        <summary>Rechazar este registro</summary>
+        <form method="post" action="{% url 'validar_rechazar' partida.pk %}" class="mt-2">
+          {% csrf_token %}
+          <label class="form-label" for="motivo">¿Por qué se rechaza? (obligatorio)</label>
+          <textarea class="form-control mb-2" id="motivo" name="motivo" rows="3" required minlength="5" maxlength="300"></textarea>
+          <p class="text-secondary small">El registro queda anulado y no aparecerá en las búsquedas. El motivo queda en el historial.</p>
+          <button type="submit" class="btn btn-outline-danger">Rechazar y anular</button>
+        </form>
+      </details>
+    </aside>
+  </div>
+</div>
+{% endblock %}

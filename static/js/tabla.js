@@ -50,6 +50,15 @@
     if (fila && !e.target.closest("a, button")) seleccionar(fila);
   });
 
+  // Casilla "seleccionar todos" de la lista por validar.
+  document.addEventListener("change", function (e) {
+    if (!e.target.matches("[data-seleccionar-todos]")) return;
+    var tabla = e.target.closest("table");
+    tabla.querySelectorAll('input[name="ids"]').forEach(function (c) {
+      c.checked = e.target.checked;
+    });
+  });
+
   document.addEventListener("keydown", function (e) {
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr.fila-resultado")) {
       e.preventDefault();

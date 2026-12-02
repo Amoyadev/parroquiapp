@@ -1,5 +1,7 @@
 """Búsqueda y ficha de partidas (Sprint 3)."""
 
+from types import SimpleNamespace
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -172,48 +174,71 @@ def _encabezados(qs_sin_orden, orden):
     return resultado
 
 
+GRUPOS_PARTICIPANTES = (
+    ("Padres", (Participante.Rol.PADRE, Participante.Rol.MADRE)),
+    ("Padrinos", (Participante.Rol.PADRINO, Participante.Rol.MADRINA)),
+    ("Testigos", (Participante.Rol.TESTIGO,)),
+    (
+        "Abuelos",
+        (
+            Participante.Rol.ABUELO_PATERNO,
+            Participante.Rol.ABUELA_PATERNA,
+            Participante.Rol.ABUELO_MATERNO,
+            Participante.Rol.ABUELA_MATERNA,
+        ),
+    ),
+)
+
+
+def contexto_ficha(request, partida):
+    """Todo lo que se muestra de una partida (lo usan la ficha y la revisión del párroco)."""
+    participantes = list(partida.participantes.all())
+    grupos = [
+        (etiqueta, [p for p in participantes if p.rol in roles])
+        for etiqueta, roles in GRUPOS_PARTICIPANTES
+        if any(p.rol in roles for p in participantes)
+    ]
+    if partida.tipo_sacramento == TipoSacramento.BAUTISMO and not any(
+        etiqueta == "Padres" for etiqueta, _ in grupos
+    ):
+        # Respaldo: los padres también viven en la partida (nombre_padre / nombre_madre).
+        nombres = [n for n in (partida.nombre_padre, partida.nombre_madre) if n]
+        if nombres:
+            grupos.insert(0, ("Padres", [SimpleNamespace(nombre_texto=n) for n in nombres]))
+    visibles = Partida.objects.visibles_para(request.user).exclude(estado=Partida.Estado.ANULADA)
+    notas = list(partida.notas.all())
+    ids_relacionadas = [n.partida_relacionada_id for n in notas if n.partida_relacionada_id]
+    meta = META[partida.tipo_sacramento]
+    return {
+        "partida": partida,
+        "meta": meta,
+        "nav_activo": meta["nav"],
+        "grupos": grupos,
+        "notas": notas,
+        "relacionadas_visibles": set(
+            visibles.filter(pk__in=ids_relacionadas).values_list("pk", flat=True)
+        ),
+        "otros": visibles.filter(persona=partida.persona)
+        .exclude(pk=partida.pk)
+        .select_related("libro"),
+        "motivos": MOTIVOS,
+        "puede_emitir": request.user.has_perm("sacramentos.emitir_certificado"),
+        "puede_editar": puede_editar(request.user, partida),
+        "exige_validacion": settings.CERTIFICADOS_EXIGEN_VALIDACION
+        and partida.estado != Partida.Estado.VALIDADA,
+        "puede_validar": request.user.has_perm("sacramentos.validar_partida")
+        and partida.estado == Partida.Estado.BORRADOR,
+        "historial": list(partida.cambios.select_related("usuario")[:10]),
+    }
+
+
 class FichaView(LoginRequiredMixin, PermisoAuditadoMixin, View):
     permission_required = "sacramentos.view_partida"
-
-    GRUPOS = (
-        ("Padres", (Participante.Rol.PADRE, Participante.Rol.MADRE)),
-        ("Padrinos", (Participante.Rol.PADRINO, Participante.Rol.MADRINA)),
-        ("Testigos", (Participante.Rol.TESTIGO,)),
-        (
-            "Abuelos",
-            (
-                Participante.Rol.ABUELO_PATERNO,
-                Participante.Rol.ABUELA_PATERNA,
-                Participante.Rol.ABUELO_MATERNO,
-                Participante.Rol.ABUELA_MATERNA,
-            ),
-        ),
-    )
 
     def get(self, request, pk):
         partida = partida_visible(request, pk)
         if partida is None:
             return no_encontrada(request)
-
-        participantes = list(partida.participantes.all())
-        grupos = []
-        for etiqueta, roles in self.GRUPOS:
-            nombres = [p for p in participantes if p.rol in roles]
-            if nombres:
-                grupos.append((etiqueta, nombres))
-
-        visibles = Partida.objects.visibles_para(request.user).exclude(
-            estado=Partida.Estado.ANULADA
-        )
-        notas = list(partida.notas.all())
-        ids_relacionadas = [n.partida_relacionada_id for n in notas if n.partida_relacionada_id]
-        relacionadas_visibles = set(
-            visibles.filter(pk__in=ids_relacionadas).values_list("pk", flat=True)
-        )
-        otros = (
-            visibles.filter(persona=partida.persona).exclude(pk=partida.pk).select_related("libro")
-        )
-
         registrar(
             EventoAuditoria.Tipo.VER_FICHA,
             request,
@@ -221,24 +246,7 @@ class FichaView(LoginRequiredMixin, PermisoAuditadoMixin, View):
             objeto_id=partida.pk,
             detalle={"sacramento": partida.tipo_sacramento},
         )
-        meta = META[partida.tipo_sacramento]
-        return render(
-            request,
-            "sacramentos/ficha.html",
-            {
-                "partida": partida,
-                "meta": meta,
-                "nav_activo": meta["nav"],
-                "grupos": grupos,
-                "notas": notas,
-                "relacionadas_visibles": relacionadas_visibles,
-                "otros": otros,
-                "motivos": MOTIVOS,
-                "puede_emitir": request.user.has_perm("sacramentos.emitir_certificado"),
-                "puede_editar": puede_editar(request.user, partida),
-                "historial": list(partida.cambios.select_related("usuario")[:10]),
-            },
-        )
+        return render(request, "sacramentos/ficha.html", contexto_ficha(request, partida))
 
 
 class AnadirView(LoginRequiredMixin, PermisoAuditadoMixin, TemplateView):

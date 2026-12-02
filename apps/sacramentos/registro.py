@@ -254,6 +254,8 @@ def actualizar_partida(partida, datos, usuario, request=None):
     ):
         cambios["Estado"] = ["Validada", "Sin validar"]
         partida.estado = Partida.Estado.BORRADOR
+        partida.validada_por = None
+        partida.validada_en = None
         tocados.add("partida")
     for donde in tocados - {"partida"}:
         objetos[donde].save()

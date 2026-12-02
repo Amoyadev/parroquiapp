@@ -1,12 +1,12 @@
 # Plan de QA — Parroquiapp Fase 0
 
 Cómo verificar que la demo cumple lo especificado. Tres niveles: automático, manual y de seguridad.
-Estado al 02-12-2026: **494 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
+Estado al 02-12-2026: **539 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
 
 ## 1. Automático (cada cambio)
 
 ```bash
-docker compose exec web pytest                  # 494 pruebas
+docker compose exec web pytest                  # 539 pruebas
 docker compose run --rm -v "$PWD":/app web sh -c 'ruff check . && ruff format --check . && bandit -q -r apps config -c pyproject.toml'
 docker compose run --rm web pip-audit -r requirements.txt
 scripts/check_deploy.sh                         # check --deploy con settings de producción
@@ -53,6 +53,10 @@ Ejecutar sobre la demo levantada (`scripts/publicar_demo.sh`). Marcar cada una.
 | CA-24 | Como secretaría, corregir una partida validada | Vuelve a «Sin validar» y avisa | ☐ |
 | CA-25 | Añadir: tres tarjetas con su recuento y, abajo, últimos registros por pestaña | Botón «Editar» en la fila abre cajas; Guardar actualiza la fila | ☐ |
 | CA-26 | En cada opción de Añadir, botón **Agregar masivo (Excel)** | Lleva a la plantilla y carga del mismo sacramento (bautizos, confirmaciones, matrimonios) | ☐ |
+| CA-27 | Como `parroco_sas`: menú **Validar** (verde, con la cantidad) y aviso en el inicio | Lista de borradores; solo el párroco la ve (secretaría y digitador reciben 403) | ☐ |
+| CA-28 | Revisar un registro y pulsar «Validar: el sacramento se realizó» | Pasa a Validada con quién y cuándo (en la ficha); salta al siguiente pendiente | ☐ |
+| CA-29 | Rechazar un registro sin motivo, y luego con motivo | Sin motivo no se anula; con motivo queda anulada, sale de las búsquedas y el motivo queda en el historial | ☐ |
+| CA-30 | Validar varios (casillas + «Confirmo que revisé») | Valida solo los marcados; sin la confirmación no hace nada | ☐ |
 | CA-19 | Menú → **Info** (abajo, sobre «Salir») | «Información importante» en café con soga; 4 toggles (Fiesta, Meditación, Evangelio, Oraciones); sin «leer más» | ☐ |
 | CA-20 | En Info, abrir los enlaces recomendados y de referencia | vatican.va, Aleteia, Código de Derecho Canónico y Catecismo abren en pestaña nueva | ☐ |
 | CA-18 | Dejar la sesión vencer y buscar | Lleva al login con la página entera (no lo mete dentro del panel) | ☐ |

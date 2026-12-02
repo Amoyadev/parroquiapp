@@ -37,6 +37,13 @@
         <i class="bi bi-plus-circle" aria-hidden="true"></i><span>Añadir</span>
       </a>
     {% endif %}
+    {% if perms.sacramentos.validar_partida %}
+      <a class="nav-item-vertical nav-validar {% if nav_activo == 'validar' %}activo{% endif %}"
+         href="{% url 'validar' %}" title="Registros por validar">
+        <i class="bi bi-patch-check" aria-hidden="true"></i><span>Validar</span>
+        {% if pendientes_total %}<span class="nav-insignia" aria-label="{{ pendientes_total }} por validar">{{ pendientes_total }}</span>{% endif %}
+      </a>
+    {% endif %}
     {% if user.is_staff %}
       <a class="nav-item-vertical" href="{{ ADMIN_URL }}">
         <i class="bi bi-gear" aria-hidden="true"></i><span>Gestión</span>
@@ -64,7 +71,7 @@
       </span>
       <span class="text-secondary">
         <i class="bi bi-person-circle" aria-hidden="true"></i>
-        {{ user.get_full_name|default:user.username }}
+        {{ user.nombre_visible }}
       </span>
     </header>
     <main class="p-4">

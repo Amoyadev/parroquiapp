@@ -62,6 +62,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.entorno",
+                "apps.core.context_processors.validacion",
             ],
         },
     },
@@ -138,6 +139,8 @@ LIMITE_BUSQUEDAS_POR_MINUTO = env.int("LIMITE_BUSQUEDAS_POR_MINUTO", default=30)
 # Mientras sea True, todo certificado se emite como DEMOSTRACIÓN (sin validez).
 MODO_DEMO = env.bool("MODO_DEMO", default=True)
 CERTIFICADOS_ES_DEMO = env.bool("CERTIFICADOS_ES_DEMO", default=MODO_DEMO)
+# Con datos reales solo se certifican partidas que el párroco validó (en la demo se permite).
+CERTIFICADOS_EXIGEN_VALIDACION = env.bool("CERTIFICADOS_EXIGEN_VALIDACION", default=not MODO_DEMO)
 
 # --- Lectura del día (feed público de Evangelizo.org) --------------------------
 LITURGIA_HABILITADA = env.bool("LITURGIA_HABILITADA", default=True)

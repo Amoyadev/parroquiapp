@@ -16,3 +16,8 @@ class Usuario(ModeloBase, MarcaDemo, AbstractUser):
     class Meta:
         verbose_name = "usuario"
         verbose_name_plural = "usuarios"
+
+    @property
+    def nombre_visible(self):
+        """Nombre y apellido, o el usuario si no los tiene (para mostrar en pantalla)."""
+        return self.get_full_name() or self.username

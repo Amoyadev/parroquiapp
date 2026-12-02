@@ -288,3 +288,34 @@ por tipo editables como una vista Excel; botón EDITAR en cada partida (todo men
 
 **Verificado:** 494 pruebas en verde; `ruff` y `bandit` limpios; capturas de la tabla, el panel de selección, la fila en edición y el botón masivo.
 **Pendiente:** validación del párroco, «modo público» más estricto para el monitor, unión de personas duplicadas, mover partidas de libro.
+
+---
+
+## 02-12-2026 (noche) — Validación por el párroco
+
+**Detectado por el titular:** la cuenta del párroco decía «queda como borrador hasta que el párroco lo valide», pero no tenía
+cómo validar. Faltaba la pieza central del flujo.
+
+**Qué se hizo**
+- Menú **Validar** (solo con el permiso `validar_partida`, o sea el párroco) con insignia de pendientes; aviso en el inicio.
+- **Cola** de borradores de su parroquia (filtro por sacramento, orden de ingreso, 25 por página, RUT parcial).
+- **Revisión** de cada registro con toda la información para decidir: datos completos (RUT entero), quién y cuándo lo ingresó,
+  origen (planilla / formulario), texto original transcrito, historial y otros sacramentos de la persona.
+- Acciones: **Validar** (el check), **Rechazar** con motivo obligatorio (anula) y **Validar varios** con casilla de confirmación.
+  Tras cada acción pasa al siguiente pendiente. Se guarda `validada_por` y `validada_en`; todo queda en el historial.
+
+**Decisiones**
+1. Solo el párroco valida y rechaza; secretaría y digitador reciben 403 (y queda registrado el intento).
+2. Rechazar = anular (sale de búsquedas, conteos y certificados) con el motivo en el historial; no se borra nada.
+3. **Validar varios** exige marcar «Confirmo que revisé los registros»: la validación masiva sin revisar anularía su sentido.
+4. Una corrección hecha por quien no es el párroco devuelve la partida a borrador y **borra quién la validó** (ya no es lo que él revisó).
+5. **Certificados:** `CERTIFICADOS_EXIGEN_VALIDACION` (por defecto `True` cuando `MODO_DEMO=False`). En la demo se siguen
+   emitiendo certificados de borradores con la advertencia; con datos reales solo se certifica lo validado.
+6. Auditoría de la validación: acción y sacramento, sin datos personales.
+
+**Errores encontrados por las pruebas y corregidos**
+- Las plantillas pedían `usuario.username` de registros **sin usuario** (cargas y datos iniciales): error 500 en la cola, en la
+  revisión, en el historial y en el certificado. Ahora se usa `Usuario.nombre_visible` y el valor «No consta».
+- La ficha mostraba los padres solo desde las filas de participantes; ahora respalda con `nombre_padre/nombre_madre`.
+
+**Verificado:** 539 pruebas en verde (47 nuevas); `ruff` y `bandit` limpios.

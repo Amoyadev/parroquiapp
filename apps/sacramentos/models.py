@@ -102,6 +102,11 @@ class Partida(ModeloBase, MarcaDemo):
     persona = models.ForeignKey(Persona, on_delete=models.PROTECT, related_name="partidas")
     texto_transcrito = models.TextField(blank=True)
     estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.BORRADOR)
+    # Quién validó la partida (el párroco) y cuándo; vacíos si nunca se validó en el sistema.
+    validada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    validada_en = models.DateTimeField(null=True, blank=True)
 
     objects = ParroquiaScopedQuerySet.as_manager()
 

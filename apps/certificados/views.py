@@ -1,5 +1,7 @@
 """Emisión e impresión de certificados (Sprint 4)."""
 
+from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, render
 from django.views import View
@@ -26,6 +28,11 @@ class EmitirView(LoginRequiredMixin, PermisoAuditadoMixin, View):
         partida = partida_visible(request, pk)
         if partida is None:
             return no_encontrada(request)
+        if settings.CERTIFICADOS_EXIGEN_VALIDACION and partida.estado != Partida.Estado.VALIDADA:
+            messages.error(
+                request, "Solo se pueden emitir certificados de partidas validadas por el párroco."
+            )
+            return redirect("ficha", pk=partida.pk)
         form = EmitirForm(request.POST)
         if not form.is_valid():
             return render(request, "errores/400.html", status=400)

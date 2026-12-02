@@ -73,7 +73,7 @@
       </div>
       <div class="cert-meta">
         <div><strong>Folio de emisión:</strong> {{ emision.folio_emision }}</div>
-        <div>Emitido el {{ emision.emitido_en|date:"d-m-Y H:i" }} por {{ emision.emitido_por.get_full_name|default:emision.emitido_por.username }}</div>
+        <div>Emitido el {{ emision.emitido_en|date:"d-m-Y H:i" }} por {{ emision.emitido_por.nombre_visible }}</div>
         <div class="cert-menor">Código de integridad: {{ emision.hash_contenido|slice:":16" }}</div>
       </div>
     </footer>

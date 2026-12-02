@@ -156,6 +156,7 @@ body {
 }
 
 .nav-vertical .nav-item-vertical {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -992,4 +993,126 @@ body {
   font-size: 0.85rem;
   font-weight: 600;
   white-space: normal;
+}
+/* ---- Validación (párroco) ---- */
+.nav-vertical .nav-insignia {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.35rem;
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--acento);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.nav-vertical .nav-validar.activo {
+  background: #2f6b4f;
+  color: #fff;
+}
+.aviso-validacion {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.25rem;
+  background: #fff8e1;
+  border: 1px solid #ecd9a0;
+  border-left: 5px solid var(--dorado);
+  border-radius: 0.5rem;
+  color: var(--carbon);
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+.aviso-validacion i:first-child {
+  font-size: 1.5rem;
+  color: #2f6b4f;
+}
+.aviso-validacion-accion {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--acento);
+}
+.filtros-validar .nav-link {
+  color: #495057;
+  font-size: 1.05rem;
+}
+.filtros-validar .nav-link.active {
+  background: var(--acento);
+  color: #fff;
+}
+.barra-masiva {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+}
+.panel-revision {
+  position: sticky;
+  top: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-top: 4px solid #2f6b4f;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 4px rgba(31, 35, 41, 0.08);
+}
+.panel-revision-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin-bottom: 1rem;
+}
+.panel-revision-datos dt {
+  color: #6c757d;
+  font-weight: 500;
+}
+.panel-revision-datos dd {
+  margin: 0;
+  font-weight: 600;
+}
+.texto-original {
+  margin: 0.5rem 0 0;
+  padding: 0.6rem 0.8rem;
+  background: #f4f5f7;
+  border-radius: 0.35rem;
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+.recordatorio {
+  padding: 0.6rem 0.8rem;
+  background: #fff8e1;
+  border-radius: 0.35rem;
+  font-size: 0.98rem;
+}
+.btn-validar {
+  background: #2f6b4f;
+  border-color: #2f6b4f;
+  color: #fff;
+}
+.btn-validar:hover,
+.btn-validar:focus-visible {
+  background: #25563f;
+  border-color: #25563f;
+  color: #fff;
+}
+.panel-revision-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.rechazo summary {
+  cursor: pointer;
+  color: #8a2b35;
+  font-weight: 600;
 }
