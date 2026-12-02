@@ -2,7 +2,7 @@
 
 from django import template
 
-from apps.core.rut import formatear_rut
+from apps.core.rut import formatear_rut, normalizar_rut
 
 register = template.Library()
 
@@ -16,3 +16,16 @@ def rut(valor):
         return formatear_rut(valor)
     except ValueError:
         return valor
+
+
+@register.filter
+def rut_parcial(valor):
+    """RUT con el centro oculto, para pantallas que ve el público: 12.***.***-5."""
+    if not valor:
+        return "—"
+    try:
+        cuerpo, dv = normalizar_rut(valor).split("-")
+    except ValueError:
+        return "—"
+    visibles = 2 if len(cuerpo) >= 8 else 1
+    return f"{cuerpo[:visibles]}.***.***-{dv}"

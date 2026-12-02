@@ -723,3 +723,114 @@ body {
   right: 1rem;
   color: var(--cafe);
 }
+/* ---- Búsqueda para atención a público: tabla tipo Excel y panel de selección ---- */
+.formulario-busqueda .form-label {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.filtros-ayuda {
+  margin: 1rem 0 0.75rem;
+  color: #6c757d;
+}
+.tabla-excel-contenedor {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 4px rgba(31, 35, 41, 0.08);
+}
+.tabla-excel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+.tabla-excel th,
+.tabla-excel td {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #dee2e6;
+  vertical-align: middle;
+}
+.tabla-excel thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #eceff3;
+  color: #343a40;
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 2px solid #adb5bd;
+}
+.tabla-excel thead th a {
+  color: inherit;
+  text-decoration: none;
+}
+.tabla-excel thead th a:hover {
+  color: var(--acento);
+}
+.flecha-orden {
+  font-size: 0.75rem;
+  color: var(--acento);
+}
+.tabla-excel tbody tr:nth-child(even) {
+  background: #f8f9fb;
+}
+.tabla-excel tbody tr.fila-resultado {
+  cursor: pointer;
+}
+.tabla-excel tbody tr.fila-resultado:hover {
+  background: #f1e9ea;
+}
+.tabla-excel tbody tr.fila-resultado:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: -3px;
+}
+.tabla-excel tbody tr.seleccionada,
+.tabla-excel tbody tr.seleccionada:hover {
+  background: #fff3cf;
+  box-shadow: inset 5px 0 0 var(--acento);
+  font-weight: 600;
+}
+.celda-nombre {
+  font-weight: 600;
+  min-width: 14rem;
+}
+.seleccion-panel {
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: #fff3cf;
+  border: 2px solid var(--dorado);
+  border-left: 8px solid var(--acento);
+  border-radius: 0.5rem;
+}
+.seleccion-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #6b5a2d;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.seleccion-titulo {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.1rem;
+  color: var(--carbon);
+  margin: 0.25rem 0 0.75rem;
+}
+.seleccion-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.5rem;
+  margin: 0 0 1rem;
+  font-size: 1.3rem;
+}
+.seleccion-datos dt {
+  color: #6b5a2d;
+  font-weight: 500;
+}
+.seleccion-datos dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--carbon);
+}

@@ -1,22 +1,62 @@
 from django import forms
 
+from apps.core.texto import limpiar_texto
 from apps.territorial.models import Parroquia
 
 from .busqueda import TerminoInvalido, interpretar_termino
+from .models import TipoSacramento
+
+MIN_CRITERIO = 3
 
 
 class BusquedaForm(forms.Form):
+    """Buscador para atención a público: un dato principal y filtros siempre visibles."""
+
     q = forms.CharField(
-        label="¿Qué dato recuerda?",
+        label="Nombre, apellido o RUT",
+        required=False,
         max_length=100,
         widget=forms.TextInput(
             attrs={
                 "class": "form-control form-control-lg",
-                "placeholder": "nombre, apellido o RUT",
+                "placeholder": "Ej.: Soto, Juan Soto o 12.345.678-5",
                 "autocomplete": "off",
                 "autofocus": True,
             }
         ),
+    )
+    parroquia = forms.ModelChoiceField(
+        label="Parroquia",
+        required=False,
+        queryset=Parroquia.objects.none(),
+        empty_label="Todas mis parroquias",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    presbitero = forms.CharField(
+        label="Presbítero",
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej.: Araya"}),
+    )
+    libro = forms.IntegerField(
+        label="Libro N°",
+        required=False,
+        min_value=1,
+        max_value=99999,
+        widget=forms.NumberInput(attrs={"class": "form-control"}),
+    )
+    partida = forms.IntegerField(
+        label="Partida N°",
+        required=False,
+        min_value=1,
+        max_value=999999,
+        widget=forms.NumberInput(attrs={"class": "form-control"}),
+    )
+    padres = forms.CharField(
+        label="Nombre del padre o madre",
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej.: Rosa Valdés"}),
     )
     anio_desde = forms.IntegerField(
         label="Año desde",
@@ -32,30 +72,46 @@ class BusquedaForm(forms.Form):
         max_value=2100,
         widget=forms.NumberInput(attrs={"class": "form-control"}),
     )
-    parroquia = forms.ModelChoiceField(
-        label="Parroquia",
-        required=False,
-        queryset=Parroquia.objects.none(),
-        empty_label="Todas mis parroquias",
-        widget=forms.Select(attrs={"class": "form-select"}),
-    )
 
-    def __init__(self, *args, usuario, **kwargs):
+    def __init__(self, *args, usuario, tipo=None, **kwargs):
         super().__init__(*args, **kwargs)
         # Solo las parroquias del usuario son elegibles (A01).
         self.fields["parroquia"].queryset = usuario.parroquias.filter(activa=True)
+        self.varias_parroquias = self.fields["parroquia"].queryset.count() > 1
+        if tipo != TipoSacramento.BAUTISMO:
+            del self.fields["padres"]  # solo el bautismo registra a los padres
 
     def clean_q(self):
-        termino = self.cleaned_data["q"]
+        termino = limpiar_texto(self.cleaned_data.get("q"))
+        if not termino:
+            return ""
         try:
             interpretar_termino(termino)
         except TerminoInvalido as error:
             raise forms.ValidationError(str(error)) from error
         return termino
 
+    def clean_presbitero(self):
+        return limpiar_texto(self.cleaned_data.get("presbitero"))
+
+    def clean_padres(self):
+        return limpiar_texto(self.cleaned_data.get("padres"))
+
     def clean(self):
         datos = super().clean()
         desde, hasta = datos.get("anio_desde"), datos.get("anio_hasta")
         if desde and hasta and desde > hasta:
             raise forms.ValidationError("El año inicial no puede ser mayor que el final.")
+        if not self.errors:
+            # Para no entregar listados completos hace falta un dato que acote la búsqueda.
+            acota = (
+                datos.get("q")
+                or len(datos.get("presbitero") or "") >= MIN_CRITERIO
+                or len(datos.get("padres") or "") >= MIN_CRITERIO
+                or (datos.get("libro") and datos.get("partida"))
+            )
+            if not acota:
+                raise forms.ValidationError(
+                    "Escriba un nombre o RUT, o el presbítero, o el libro y el número de partida."
+                )
         return datos

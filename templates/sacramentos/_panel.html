@@ -1,4 +1,4 @@
-{% load l10n formato %}
+{% load l10n %}
 {% if limite_alcanzado %}
   <div class="alert alert-warning" role="alert">
     Realizó demasiadas búsquedas en el último minuto. Espere unos segundos e intente de nuevo.
@@ -8,37 +8,29 @@
     {% for campo, errores in form.errors.items %}{% for error in errores %}<div>{{ error }}</div>{% endfor %}{% endfor %}
   </div>
 {% elif ejecutada %}
-  <p class="text-secondary mb-2">{{ total|unlocalize }} resultado{{ total|pluralize }}</p>
+  <p class="text-secondary mb-2">{{ total|unlocalize }} resultado{{ total|pluralize }}
+    {% if total > 0 %}· Haga clic en una fila para destacarla y mostrar sus datos en grande.{% endif %}</p>
   {% if total == 0 %}
     <div class="alert alert-secondary" role="status">
-      No se encontraron partidas con ese dato. Pruebe con solo el apellido, o revise el RUT.
+      No se encontraron partidas con esos datos. Pruebe con menos datos, o solo con el apellido.
     </div>
   {% else %}
-    <div class="list-group shadow-sm">
-      {% for r in pagina %}
-        <a class="list-group-item list-group-item-action py-3" href="{% url 'ficha' r.pk %}">
-          <div class="d-flex justify-content-between align-items-start gap-3">
-            <div>
-              {% if tipo == "MATRIMONIO" %}
-                <strong>{{ r.contrayente_1.nombre_completo }}</strong> y <strong>{{ r.contrayente_2.nombre_completo }}</strong>
-              {% else %}
-                <strong>{{ r.persona.nombre_completo }}</strong>
-              {% endif %}
-              {% if r.estado == "BORRADOR" %}<span class="badge text-bg-light border ms-1">Sin validar</span>{% endif %}
-              <div class="text-secondary small mt-1">
-                {{ meta.fecha }} {{ r.fecha_sacramento|date:"d-m-Y" }}
-                · Libro {{ r.libro.numero|unlocalize }}{% if r.folio %} · Folio {{ r.folio }}{% endif %}
-                · Partida N° {{ r.numero_partida|unlocalize }}
-                · {{ r.libro.parroquia.nombre }}
-              </div>
-            </div>
-            <div class="text-secondary text-nowrap">
-              {% if tipo != "MATRIMONIO" %}{{ r.persona.rut|rut }}{% endif %}
-              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
-            </div>
-          </div>
-        </a>
-      {% endfor %}
+    <div id="seleccion" class="seleccion-panel" hidden aria-live="polite">
+      <div class="seleccion-cabecera">
+        <span>Persona seleccionada</span>
+        <button type="button" class="btn-close" data-sel-limpiar aria-label="Quitar selección"></button>
+      </div>
+      <h2 class="seleccion-titulo" data-sel-titulo></h2>
+      <dl class="seleccion-datos" data-sel-datos></dl>
+      <a class="btn btn-acento btn-lg" data-sel-ficha href="#">
+        <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Abrir ficha y certificado
+      </a>
+    </div>
+
+    <div class="tabla-excel-contenedor">
+      {% if tipo == "BAUTISMO" %}{% include "sacramentos/_tabla_bautismo.html" %}
+      {% elif tipo == "CONFIRMACION" %}{% include "sacramentos/_tabla_confirmacion.html" %}
+      {% else %}{% include "sacramentos/_tabla_matrimonio.html" %}{% endif %}
     </div>
 
     {% if pagina.has_other_pages %}

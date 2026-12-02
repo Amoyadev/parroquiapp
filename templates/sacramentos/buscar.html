@@ -7,7 +7,7 @@
 </div>
 <hr class="filete-dorado">
 
-<form method="get" action="{% url meta.nav %}"
+<form method="get" action="{% url meta.nav %}" class="formulario-busqueda"
       hx-get="{% url meta.nav %}" hx-target="#panel" hx-push-url="true">
   <label class="form-label fw-semibold" for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
   <div class="input-group">
@@ -16,23 +16,47 @@
       <i class="bi bi-search" aria-hidden="true"></i> Buscar
     </button>
   </div>
-  <details class="mt-3"{% if form.anio_desde.value or form.anio_hasta.value or form.parroquia.value %} open{% endif %}>
-    <summary class="text-secondary">Más filtros</summary>
-    <div class="row g-3 mt-1">
-      <div class="col-6 col-md-3">
-        <label class="form-label" for="{{ form.anio_desde.id_for_label }}">{{ form.anio_desde.label }}</label>
-        {{ form.anio_desde }}
-      </div>
-      <div class="col-6 col-md-3">
-        <label class="form-label" for="{{ form.anio_hasta.id_for_label }}">{{ form.anio_hasta.label }}</label>
-        {{ form.anio_hasta }}
-      </div>
-      <div class="col-12 col-md-6">
-        <label class="form-label" for="{{ form.parroquia.id_for_label }}">{{ form.parroquia.label }}</label>
-        {{ form.parroquia }}
-      </div>
+
+  <p class="filtros-ayuda">Para acotar la búsqueda puede completar además uno o más de estos datos:</p>
+  <div class="row g-3">
+    {% if form.varias_parroquias %}
+    <div class="col-12 col-md-6 col-xl-4">
+      <label class="form-label" for="{{ form.parroquia.id_for_label }}">{{ form.parroquia.label }}</label>
+      {{ form.parroquia }}
     </div>
-  </details>
+    {% endif %}
+    <div class="col-12 col-md-6 col-xl-4">
+      <label class="form-label" for="{{ form.presbitero.id_for_label }}">{{ form.presbitero.label }}</label>
+      {{ form.presbitero }}
+    </div>
+    {% if form.padres %}
+    <div class="col-12 col-md-6 col-xl-4">
+      <label class="form-label" for="{{ form.padres.id_for_label }}">{{ form.padres.label }}</label>
+      {{ form.padres }}
+    </div>
+    {% endif %}
+    <div class="w-100"></div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="{{ form.libro.id_for_label }}">{{ form.libro.label }}</label>
+      {{ form.libro }}
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="{{ form.partida.id_for_label }}">{{ form.partida.label }}</label>
+      {{ form.partida }}
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="{{ form.anio_desde.id_for_label }}">{{ form.anio_desde.label }}</label>
+      {{ form.anio_desde }}
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="{{ form.anio_hasta.id_for_label }}">{{ form.anio_hasta.label }}</label>
+      {{ form.anio_hasta }}
+    </div>
+  </div>
+  <div class="mt-3 d-flex gap-3 align-items-center">
+    <button type="submit" class="btn btn-acento btn-lg px-4"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+    <a class="btn btn-outline-secondary btn-lg" href="{% url meta.nav %}">Limpiar</a>
+  </div>
 </form>
 
 <div id="panel" class="mt-4" aria-live="polite">

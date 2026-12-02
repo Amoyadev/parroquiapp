@@ -57,15 +57,47 @@ def _coincide_nombre(campo, normalizado):
     return filtro
 
 
-def buscar(usuario, tipo, termino, parroquia=None, anio_desde=None, anio_hasta=None):
-    """Partidas visibles para ``usuario`` que coinciden con ``termino``."""
+# Columnas por las que se puede ordenar la tabla de resultados.
+ORDEN = {
+    "nombre": ["persona__apellido_paterno", "persona__apellido_materno", "persona__nombres"],
+    "fecha": ["fecha_sacramento"],
+    "libro": ["libro__numero", "numero_partida"],
+    "presbitero": ["ministro"],
+    "parroquia": ["libro__parroquia__nombre"],
+}
+
+
+def _orden(orden):
+    """ "-fecha" -> ["-fecha_sacramento", ...]; ignora cualquier valor no permitido."""
+    descendente = orden.startswith("-")
+    columnas = ORDEN.get(orden.lstrip("-"))
+    if not columnas:
+        return []
+    return [f"-{c}" if descendente else c for c in columnas]
+
+
+def buscar(
+    usuario,
+    tipo,
+    termino="",
+    parroquia=None,
+    anio_desde=None,
+    anio_hasta=None,
+    presbitero="",
+    libro=None,
+    partida=None,
+    padres="",
+    orden="",
+):
+    """Partidas visibles para ``usuario`` que cumplen todos los criterios indicados."""
     clase = MODELO_POR_TIPO[tipo]
-    modo, valor = interpretar_termino(termino)
+    modo, valor = interpretar_termino(termino) if termino else (None, None)
 
     qs = (
         clase.objects.visibles_para(usuario)
         .exclude(estado=Partida.Estado.ANULADA)
         .select_related("persona", "libro__parroquia")
+        .prefetch_related("participantes")
     )
     campos = ["persona"]
     if tipo == TipoSacramento.MATRIMONIO:
@@ -77,7 +109,7 @@ def buscar(usuario, tipo, termino, parroquia=None, anio_desde=None, anio_hasta=N
         for campo in campos:
             filtro |= Q(**{f"{campo}__rut": valor})
         qs = qs.filter(filtro)
-    else:
+    elif modo == "nombre":
         filtro = Q()
         for campo in campos:
             filtro |= _coincide_nombre(f"{campo}__nombre_normalizado", valor)
@@ -91,6 +123,17 @@ def buscar(usuario, tipo, termino, parroquia=None, anio_desde=None, anio_hasta=N
         qs = qs.filter(fecha_sacramento__year__gte=anio_desde)
     if anio_hasta:
         qs = qs.filter(fecha_sacramento__year__lte=anio_hasta)
+    if presbitero:
+        qs = qs.filter(ministro__unaccent__icontains=normalizar_nombre(presbitero))
+    if libro:
+        qs = qs.filter(libro__numero=libro)
+    if partida:
+        qs = qs.filter(numero_partida=partida)
+    if padres and tipo == TipoSacramento.BAUTISMO:
+        qs = qs.filter(
+            Q(nombre_padre__unaccent__icontains=padres)
+            | Q(nombre_madre__unaccent__icontains=padres)
+        )
 
-    orden = ["-puntaje"] if modo == "nombre" else []
-    return qs.order_by(*orden, "fecha_sacramento", "libro__numero", "numero_partida")
+    criterio = _orden(orden) or (["-puntaje"] if modo == "nombre" else [])
+    return qs.order_by(*criterio, "fecha_sacramento", "libro__numero", "numero_partida")

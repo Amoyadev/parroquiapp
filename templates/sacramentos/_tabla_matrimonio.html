@@ -1,0 +1,39 @@
+{% load l10n formato %}
+<table class="tabla-excel">
+  <thead>
+    <tr>
+      <th>{% include "sacramentos/_encabezado_orden.html" with e=encabezados.libro nombre="Libro" %}</th>
+      <th>Folio</th>
+      <th>Partida</th>
+      <th>{% include "sacramentos/_encabezado_orden.html" with e=encabezados.fecha nombre="Fecha" %}</th>
+      <th>{% include "sacramentos/_encabezado_orden.html" with e=encabezados.nombre nombre="Contrayente 1" %}</th>
+      <th>RUT</th>
+      <th>Contrayente 2</th>
+      <th>RUT</th>
+      <th>Testigos</th>
+      <th>{% include "sacramentos/_encabezado_orden.html" with e=encabezados.presbitero nombre="Presbítero" %}</th>
+      {% if form.varias_parroquias %}<th>{% include "sacramentos/_encabezado_orden.html" with e=encabezados.parroquia nombre="Parroquia" %}</th>{% endif %}
+      <th>Estado</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in pagina %}
+    <tr class="fila-resultado" tabindex="0" aria-selected="false" data-ficha="{% url 'ficha' r.pk %}">
+      <td data-etiqueta="Libro">{{ r.libro.numero|unlocalize }}</td>
+      <td data-etiqueta="Folio">{{ r.folio|default:"" }}</td>
+      <td data-etiqueta="Partida N°">{{ r.numero_partida|unlocalize }}</td>
+      <td class="text-nowrap" data-etiqueta="Fecha del matrimonio">{{ r.fecha_sacramento|date:"d-m-Y" }}</td>
+      <td class="celda-nombre" data-etiqueta="Contrayente 1" data-principal>{{ r.contrayente_1.nombre_completo }}</td>
+      <td class="text-nowrap" data-etiqueta="RUT contrayente 1">{{ r.contrayente_1.rut|rut_parcial }}</td>
+      <td class="celda-nombre" data-etiqueta="Contrayente 2">{{ r.contrayente_2.nombre_completo }}</td>
+      <td class="text-nowrap" data-etiqueta="RUT contrayente 2">{{ r.contrayente_2.rut|rut_parcial }}</td>
+      <td data-etiqueta="Testigos">{{ r.testigos_txt }}</td>
+      <td data-etiqueta="Presbítero">{{ r.ministro }}</td>
+      {% if form.varias_parroquias %}<td data-etiqueta="Parroquia">{{ r.libro.parroquia.nombre }}</td>{% endif %}
+      <td>{% include "sacramentos/_estado.html" %}</td>
+      <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'ficha' r.pk %}">Abrir</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

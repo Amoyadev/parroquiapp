@@ -16,7 +16,7 @@ from apps.core.mixins import PermisoAuditadoMixin
 from apps.core.respuestas import no_encontrada
 
 from .acceso import partida_visible
-from .busqueda import POR_PAGINA, buscar, interpretar_termino
+from .busqueda import ORDEN, POR_PAGINA, buscar, interpretar_termino
 from .forms import BusquedaForm
 from .forms_anadir import FORMULARIOS
 from .models import Participante, Partida, TipoSacramento
@@ -53,25 +53,31 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
 
     permission_required = "sacramentos.view_partida"
     tipo = None
+    CAMPOS_BUSQUEDA = (
+        "q", "parroquia", "presbitero", "libro", "partida", "padres", "anio_desde", "anio_hasta"
+    )  # fmt: skip
 
     def get(self, request):
         meta = META[self.tipo]
-        form = BusquedaForm(request.GET or None, usuario=request.user)
+        form = BusquedaForm(request.GET or None, usuario=request.user, tipo=self.tipo)
         contexto = {
             "form": form,
             "tipo": self.tipo,
             "meta": meta,
             "nav_activo": meta["nav"],
             "limite_alcanzado": False,
+            "puede_editar": request.user.has_perm("sacramentos.change_partida"),
         }
 
-        if "q" in request.GET and form.is_valid():
+        if any(k in request.GET for k in self.CAMPOS_BUSQUEDA) and form.is_valid():
             limite = settings.LIMITE_BUSQUEDAS_POR_MINUTO
             if busquedas_recientes(request.user) >= limite:
                 contexto["limite_alcanzado"] = True
-                respuesta = self._responder(request, contexto, status=429)
-                return respuesta
+                return self._responder(request, contexto, status=429)
             datos = form.cleaned_data
+            orden = request.GET.get("orden", "")
+            if orden.lstrip("-") not in ORDEN:
+                orden = ""
             resultados = buscar(
                 request.user,
                 self.tipo,
@@ -79,6 +85,11 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
                 parroquia=datos["parroquia"],
                 anio_desde=datos["anio_desde"],
                 anio_hasta=datos["anio_hasta"],
+                presbitero=datos["presbitero"],
+                libro=datos["libro"],
+                partida=datos["partida"],
+                padres=datos.get("padres", ""),
+                orden=orden,
             )
             paginador = Paginator(resultados, POR_PAGINA)
             pagina = paginador.get_page(request.GET.get("page"))
@@ -88,21 +99,29 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
                 objeto_tipo=self.tipo,
                 detalle={
                     "termino": datos["q"],
-                    "modo": interpretar_termino(datos["q"])[0],
+                    "modo": interpretar_termino(datos["q"])[0] if datos["q"] else "filtros",
                     "parroquia": datos["parroquia"].codigo if datos["parroquia"] else "",
+                    "presbitero": datos["presbitero"],
+                    "libro": datos["libro"],
+                    "partida": datos["partida"],
+                    "padres": datos.get("padres", ""),
                     "anio_desde": datos["anio_desde"],
                     "anio_hasta": datos["anio_hasta"],
                     "resultados": paginador.count,
                     "pagina": pagina.number,
                 },
             )
+            _resumir_filas(pagina)
             parametros = request.GET.copy()
             parametros.pop("page", None)
+            sin_orden = parametros.copy()
+            sin_orden.pop("orden", None)
             contexto.update(
                 ejecutada=True,
                 pagina=pagina,
                 total=paginador.count,
                 qs=parametros.urlencode(),
+                encabezados=_encabezados(sin_orden.urlencode(), orden),
             )
         return self._responder(request, contexto)
 
@@ -116,6 +135,37 @@ class BuscarView(LoginRequiredMixin, PermisoAuditadoMixin, View):
         respuesta = render(request, plantilla, contexto, status=status)
         patch_vary_headers(respuesta, ["HX-Request"])
         return respuesta
+
+
+def _nombres(participantes, *roles):
+    return " y ".join(p.nombre_texto for p in participantes if p.rol in roles)
+
+
+def _resumir_filas(pagina):
+    """Textos de la tabla que salen de los participantes (ya cargados con prefetch)."""
+    R = Participante.Rol
+    for fila in pagina.object_list:
+        participantes = list(fila.participantes.all())
+        fila.padres_txt = " y ".join(
+            n for n in (getattr(fila, "nombre_padre", ""), getattr(fila, "nombre_madre", "")) if n
+        )
+        fila.padrinos_txt = _nombres(participantes, R.PADRINO, R.MADRINA)
+        fila.testigos_txt = _nombres(participantes, R.TESTIGO)
+
+
+def _encabezados(qs_sin_orden, orden):
+    """Enlaces de los encabezados de la tabla: alternan ascendente/descendente."""
+    base = f"?{qs_sin_orden}&" if qs_sin_orden else "?"
+    resultado = {}
+    for columna in ORDEN:
+        if orden == columna:
+            siguiente, flecha = f"-{columna}", "▲"
+        elif orden == f"-{columna}":
+            siguiente, flecha = columna, "▼"
+        else:
+            siguiente, flecha = columna, ""
+        resultado[columna] = {"url": f"{base}orden={siguiente}", "flecha": flecha}
+    return resultado
 
 
 class FichaView(LoginRequiredMixin, PermisoAuditadoMixin, View):
