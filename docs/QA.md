@@ -1,12 +1,12 @@
 # Plan de QA — Parroquiapp Fase 0
 
 Cómo verificar que la demo cumple lo especificado. Tres niveles: automático, manual y de seguridad.
-Estado al 02-12-2026: **357 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
+Estado al 02-12-2026: **494 pruebas automáticas en verde**; lo manual y el escaneo ZAP están pendientes.
 
 ## 1. Automático (cada cambio)
 
 ```bash
-docker compose exec web pytest                  # 357 pruebas
+docker compose exec web pytest                  # 494 pruebas
 docker compose run --rm -v "$PWD":/app web sh -c 'ruff check . && ruff format --check . && bandit -q -r apps config -c pyproject.toml'
 docker compose run --rm web pip-audit -r requirements.txt
 scripts/check_deploy.sh                         # check --deploy con settings de producción
@@ -47,6 +47,12 @@ Ejecutar sobre la demo levantada (`scripts/publicar_demo.sh`). Marcar cada una.
 | CA-15 | Guardar una partida repetida, una fecha futura y un RUT mal | Mensajes claros y campos en rojo; no se guarda | ☐ |
 | CA-16 | Descargar la plantilla, completarla y subirla (Libro N°) | Vista previa con conteos y tabla; «Guardar N registros» los crea como borrador | ☐ |
 | CA-17 | Subir una planilla con una fecha mal escrita | Indica la fila de Excel; no deja guardar nada | ☐ |
+| CA-21 | Bautizos → buscar «soto» y completar Presbítero; hacer clic en una fila | Tabla tipo Excel con RUT parcial (`12.***.***-5`); la fila se destaca y se abre un panel grande con sus datos | ☐ |
+| CA-22 | Buscar solo con «Libro N°» (sin partida, nombre ni presbítero) | Pide un dato que acote; no lista nada | ☐ |
+| CA-23 | En una ficha, botón **Editar**; cambiar el nombre y guardar | Cambia todo menos el RUT, la parroquia y el libro; aparece en «Historial de cambios» | ☐ |
+| CA-24 | Como secretaría, corregir una partida validada | Vuelve a «Sin validar» y avisa | ☐ |
+| CA-25 | Añadir: tres tarjetas con su recuento y, abajo, últimos registros por pestaña | Botón «Editar» en la fila abre cajas; Guardar actualiza la fila | ☐ |
+| CA-26 | En cada opción de Añadir, botón **Agregar masivo (Excel)** | Lleva a la plantilla y carga del mismo sacramento (bautizos, confirmaciones, matrimonios) | ☐ |
 | CA-19 | Menú → **Info** (abajo, sobre «Salir») | «Información importante» en café con soga; 4 toggles (Fiesta, Meditación, Evangelio, Oraciones); sin «leer más» | ☐ |
 | CA-20 | En Info, abrir los enlaces recomendados y de referencia | vatican.va, Aleteia, Código de Derecho Canónico y Catecismo abren en pestaña nueva | ☐ |
 | CA-18 | Dejar la sesión vencer y buscar | Lleva al login con la página entera (no lo mete dentro del panel) | ☐ |
@@ -76,8 +82,10 @@ curl -sI -H 'X-Forwarded-Proto: https' http://127.0.0.1:8081/login/ | grep -iE '
 
 - **Lectura del día:** depende de `feed.evangelizo.org`. Sus condiciones de reutilización no están publicadas;
   confirmar con Evangelizo.org antes de un uso más allá de la demo. Si cae, el inicio sigue funcionando sin ella.
-- **Carga masiva:** solo bautizos. Confirmaciones y matrimonios requieren decidir cómo enlazar a la persona.
-- **Registrar y cargar:** todo entra como borrador; falta la pantalla del párroco para validar.
+- **Carga masiva:** los tres sacramentos. Una persona se reutiliza solo si el RUT ya existe; sin RUT se crea una nueva (puede duplicar a quien ya figura sin RUT). Falta una herramienta para unir duplicados.
+- **Registrar, cargar y editar:** todo entra como borrador; falta la pantalla del párroco para validar. Editar una partida validada (sin ser párroco) la devuelve a borrador.
+- **Edición:** no permite mover una partida de libro ni de parroquia; hoy se haría por administración.
+- **RUT parcial:** la tabla muestra `12.***.***-5`; la ficha completa lo muestra entero a quien tiene permiso. Falta un «modo público» que oculte también nombres de padres si el monitor mira al visitante.
 - **«Registros añadidos»** se mide por fecha de ingreso al sistema. Las partidas demo tienen fechas repartidas
   artificialmente en el último año (`dispersar_fechas_demo`) para que los gráficos tengan forma.
 

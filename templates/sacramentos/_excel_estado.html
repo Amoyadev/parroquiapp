@@ -1,0 +1,1 @@
+{% if existe %}<span class="badge text-bg-secondary">Ya existe</span>{% elif f.advertencias %}<span class="badge text-bg-warning" title="{{ f.advertencias|join:'; ' }}">Revisar</span>{% else %}<span class="badge text-bg-success">Nuevo</span>{% endif %}

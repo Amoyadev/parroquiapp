@@ -10,30 +10,54 @@ from apps.core.texto import limpiar_texto
 
 from .excel import ArchivoInvalido, analizar_excel
 from .importacion import FilaBautismo, importar_filas
+from .importacion_otros import (
+    FilaConfirmacion,
+    FilaMatrimonio,
+    importar_confirmaciones,
+    importar_matrimonios,
+)
 from .models import CargaMasiva, Libro, TipoSacramento
+
+FILA_POR_TIPO = {
+    TipoSacramento.BAUTISMO: FilaBautismo,
+    TipoSacramento.CONFIRMACION: FilaConfirmacion,
+    TipoSacramento.MATRIMONIO: FilaMatrimonio,
+}
+IMPORTAR_POR_TIPO = {
+    TipoSacramento.BAUTISMO: importar_filas,
+    TipoSacramento.CONFIRMACION: importar_confirmaciones,
+    TipoSacramento.MATRIMONIO: importar_matrimonios,
+}
 
 
 class CargaNoAplicable(Exception):
     """La carga ya no está pendiente o tiene errores."""
 
 
-def _existentes(parroquia, libro_numero):
+def existentes(parroquia, tipo, libro_numero):
+    """(números de partida que ya existen en ese libro, el libro o None)."""
     libro = Libro.objects.filter(
-        parroquia=parroquia, tipo_sacramento=TipoSacramento.BAUTISMO, numero=libro_numero
+        parroquia=parroquia, tipo_sacramento=tipo, numero=libro_numero
     ).first()
     return (set(libro.partidas.values_list("numero_partida", flat=True)) if libro else set()), libro
 
 
-def preparar_carga(usuario, parroquia, libro_numero, nombre_archivo, datos):
+def filas_de(carga, limite=None):
+    clase = FILA_POR_TIPO[carga.tipo_sacramento]
+    return [clase.de_dict(d) for d in (carga.filas[:limite] if limite else carga.filas)]
+
+
+def preparar_carga(usuario, parroquia, tipo, libro_numero, nombre_archivo, datos):
     """Lee la planilla y deja una CargaMasiva pendiente de confirmar (no escribe partidas)."""
-    filas, errores = analizar_excel(datos)
+    filas, errores = analizar_excel(datos, tipo)
     if not filas and not errores:
         raise ArchivoInvalido("La planilla no tiene filas con datos.")
-    existentes, libro = _existentes(parroquia, libro_numero)
-    nuevas = [f for f in filas if f.numero not in existentes]
+    ya_existen, libro = existentes(parroquia, tipo, libro_numero)
+    nuevas = [f for f in filas if f.numero not in ya_existen]
     return CargaMasiva.objects.create(
         usuario=usuario,
         parroquia=parroquia,
+        tipo_sacramento=tipo,
         libro_numero=libro_numero,
         nombre_archivo=limpiar_texto(nombre_archivo)[:150],
         sha256=hashlib.sha256(datos).hexdigest(),
@@ -57,8 +81,8 @@ def aplicar_carga(carga, usuario, request=None):
     carga = CargaMasiva.objects.select_for_update().get(pk=carga.pk)
     if carga.estado != CargaMasiva.Estado.PREVISUALIZADA or carga.errores:
         raise CargaNoAplicable
-    resultado = importar_filas(
-        [FilaBautismo.de_dict(d) for d in carga.filas],
+    resultado = IMPORTAR_POR_TIPO[carga.tipo_sacramento](
+        filas_de(carga),
         carga.parroquia,
         carga.libro_numero,
         usuario=usuario,

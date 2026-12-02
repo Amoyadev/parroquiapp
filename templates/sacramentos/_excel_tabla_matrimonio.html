@@ -1,0 +1,15 @@
+{% load l10n %}
+<thead><tr><th>N.º</th><th>Fecha</th><th>Contrayente 1</th><th>Contrayente 2</th><th>Testigos</th><th>Sacerdote</th><th>Estado</th></tr></thead>
+<tbody>
+  {% for f, existe in filas %}
+  <tr>
+    <td>{{ f.numero|unlocalize }}</td>
+    <td class="text-nowrap">{{ f.fecha|date:"d-m-Y" }}</td>
+    <td>{{ f.contrayente_1 }}</td>
+    <td>{{ f.contrayente_2 }}</td>
+    <td>{{ f.testigos|join:" y " }}</td>
+    <td>{{ f.sacerdote }}</td>
+    <td>{% include "sacramentos/_excel_estado.html" %}</td>
+  </tr>
+  {% endfor %}
+</tbody>

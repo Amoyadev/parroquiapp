@@ -28,6 +28,10 @@ MATRIZ = {
     ("informacion", "get"): [200, 200, 200, 200],
     ("editar", "get"): [403, 200, 200, 403],  # el digitador solo edita sus borradores
     ("fila", "get"): [403, 200, 200, 200],
+    ("anadir_excel_confirmacion", "get"): [403, 200, 200, 200],
+    ("anadir_excel_matrimonio", "get"): [403, 200, 200, 200],
+    ("anadir_excel_plantilla_confirmacion", "get"): [403, 200, 200, 200],
+    ("anadir_excel_plantilla_matrimonio", "get"): [403, 200, 200, 200],
 }
 
 

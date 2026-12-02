@@ -248,3 +248,43 @@ vatican.va y Aleteia como páginas recomendadas.
 
 **Verificado:** 357 pruebas en verde; `ruff`, `bandit` limpios. Se corrigió que, con un toggle abierto, la tarjeta
 café se estiraba como bloque vacío (ahora tiene tamaño propio y queda fija a la vista).
+
+---
+
+## 02-12-2026 (tarde) — Atención a público: búsqueda tipo Excel, edición, Añadir con recuento y carga masiva en los tres sacramentos
+
+**Pedido del titular:** pensar el sistema para atención a público. `/anadir` con solo las tres opciones y un
+recuento; dentro de cada opción un botón «Agregar masivo» a la carga de Excel; abajo, los últimos registros
+por tipo editables como una vista Excel; botón EDITAR en cada partida (todo menos el RUT); más filtros en la búsqueda
+(parroquia, presbítero…) y resultados tipo Excel con RUT parcial para seleccionar y mostrarle a la persona.
+
+**Qué se hizo**
+1. **Búsqueda:** filtros siempre visibles (parroquia si hay varias, presbítero, libro, partida, padres solo en bautizos,
+   años); resultados en tabla ordenable por columna con RUT parcial; al hacer clic en una fila se destaca y se
+   muestra un panel grande (nombre, fecha, padres, presbítero, RUT parcial) para enseñárselo a quien consulta.
+2. **Editar:** `/partida/<id>/editar/`. No se pueden modificar el RUT, la parroquia ni el libro. Historial de cambios
+   (quién, cuándo, valor anterior) que solo se agrega.
+3. **Añadir:** tres tarjetas con total y de la semana; debajo, pestañas con los últimos 10 de cada tipo y edición en
+   la fila (HTMX).
+4. **Carga masiva** ahora para bautizos, confirmaciones y matrimonios (plantilla propia de cada uno); botón
+   «Agregar masivo (Excel)» arriba de cada formulario.
+
+**Decisiones**
+1. **Un dato que acote:** la búsqueda exige nombre o RUT, o presbítero (≥3 letras), o padres (≥3), o libro + partida;
+   año/parroquia/libro solos no bastan. Evita volcar listados completos (A06) y mantiene el límite de 30 por minuto.
+2. **RUT parcial = primeros 2 dígitos y dígito verificador** (`12.***.***-5`) en tablas y en el panel; el RUT completo
+   solo está en la ficha. La tabla no contiene el RUT entero en el HTML.
+3. **Quién edita:** párroco y secretaría, cualquier partida de su alcance; digitador, solo sus propios borradores
+   (permiso `change_*` nuevo, migración `cuentas.0005`). Si quien corrige no puede validar, una partida *validada*
+   vuelve a *borrador*: una corrección debe ser revisada por el párroco.
+4. **Ubicación fija:** parroquia y libro no se editan (moverían la partida de alcance); el número de partida y el folio sí,
+   con control de repetidos. Cambiar el nombre de una persona con otros sacramentos (mismo RUT) lo cambia en todos; se avisa.
+5. **Padres del bautizo:** viven en la partida (`nombre_padre/madre`, fuente de verdad) y como filas de Participante;
+   la edición mantiene ambos iguales (un error mío inicial duplicaba los cambios).
+6. **Auditoría de la edición:** solo los *nombres* de los campos modificados; los valores quedan en el historial.
+7. **Los avisos de las filas editables llegan con 200** (HTMX no pinta respuestas 4xx), y la sesión vencida redirige a página completa.
+8. **Persona en las cargas:** se reutiliza si el RUT existe; sin RUT se crea una nueva (puede duplicar). Pendiente una herramienta de unión.
+9. **Sin `|safe`:** las ayudas de las columnas del Excel son texto plano.
+
+**Verificado:** 494 pruebas en verde; `ruff` y `bandit` limpios; capturas de la tabla, el panel de selección, la fila en edición y el botón masivo.
+**Pendiente:** validación del párroco, «modo público» más estricto para el monitor, unión de personas duplicadas, mover partidas de libro.

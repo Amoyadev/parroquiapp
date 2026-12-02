@@ -1,0 +1,15 @@
+{% load l10n %}
+<thead><tr><th>N.º</th><th>Fecha</th><th>Confirmado</th><th>Obispo</th><th>Padrinos</th><th>Sacerdote</th><th>Estado</th></tr></thead>
+<tbody>
+  {% for f, existe in filas %}
+  <tr>
+    <td>{{ f.numero|unlocalize }}</td>
+    <td class="text-nowrap">{{ f.fecha|date:"d-m-Y" }}</td>
+    <td>{{ f.nombre_completo }}</td>
+    <td>{{ f.obispo }}</td>
+    <td>{{ f.padrinos|join:" y " }}</td>
+    <td>{{ f.sacerdote }}</td>
+    <td>{% include "sacramentos/_excel_estado.html" %}</td>
+  </tr>
+  {% endfor %}
+</tbody>

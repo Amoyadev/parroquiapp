@@ -31,11 +31,35 @@ urlpatterns = [
         views.AnadirFormView.as_view(tipo=TipoSacramento.MATRIMONIO),
         name="anadir_matrimonio",
     ),
-    path("anadir/excel/", views_excel.SubirExcelView.as_view(), name="anadir_excel"),
+    path(
+        "anadir/excel/",
+        views_excel.SubirExcelView.as_view(tipo=TipoSacramento.BAUTISMO),
+        name="anadir_excel",
+    ),
+    path(
+        "anadir/excel/confirmacion/",
+        views_excel.SubirExcelView.as_view(tipo=TipoSacramento.CONFIRMACION),
+        name="anadir_excel_confirmacion",
+    ),
+    path(
+        "anadir/excel/matrimonio/",
+        views_excel.SubirExcelView.as_view(tipo=TipoSacramento.MATRIMONIO),
+        name="anadir_excel_matrimonio",
+    ),
     path(
         "anadir/excel/plantilla/",
-        views_excel.PlantillaExcelView.as_view(),
+        views_excel.PlantillaExcelView.as_view(tipo=TipoSacramento.BAUTISMO),
         name="anadir_excel_plantilla",
+    ),
+    path(
+        "anadir/excel/plantilla/confirmacion/",
+        views_excel.PlantillaExcelView.as_view(tipo=TipoSacramento.CONFIRMACION),
+        name="anadir_excel_plantilla_confirmacion",
+    ),
+    path(
+        "anadir/excel/plantilla/matrimonio/",
+        views_excel.PlantillaExcelView.as_view(tipo=TipoSacramento.MATRIMONIO),
+        name="anadir_excel_plantilla_matrimonio",
     ),
     path(
         "anadir/excel/<uuid:pk>/", views_excel.CargaExcelView.as_view(), name="anadir_excel_carga"

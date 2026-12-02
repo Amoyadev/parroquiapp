@@ -206,6 +206,7 @@ class AnadirBautismoForm(AnadirForm):
 
 class AnadirConfirmacionForm(AnadirForm):
     tipo = TipoSacramento.CONFIRMACION
+    masivo_url = reverse_lazy("anadir_excel_confirmacion")
     titulo = "Registrar una confirmación"
     etiqueta_fecha = "Fecha de la confirmación"
     secciones = (
@@ -241,6 +242,7 @@ class AnadirConfirmacionForm(AnadirForm):
 
 class AnadirMatrimonioForm(AnadirForm):
     tipo = TipoSacramento.MATRIMONIO
+    masivo_url = reverse_lazy("anadir_excel_matrimonio")
     titulo = "Registrar un matrimonio"
     etiqueta_fecha = "Fecha del matrimonio"
     secciones = (
