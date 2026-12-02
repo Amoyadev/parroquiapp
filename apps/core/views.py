@@ -8,6 +8,7 @@ from django.views.generic import TemplateView
 
 from apps.liturgia.servicios import obtener_lectura
 
+from . import retratos
 from .estadisticas import registros_anadidos
 
 
@@ -27,6 +28,9 @@ class InicioView(LoginRequiredMixin, TemplateView):
         usuario = self.request.user
         contexto["hoy"] = timezone.localdate()
         contexto["lectura"] = obtener_lectura(contexto["hoy"])
+        contexto["retratos_iniciales"] = retratos.elegir()
+        contexto["retratos_todos"] = retratos.todos()
+        contexto["retratos_cada_ms"] = retratos.SEGUNDOS_ENTRE_CAMBIOS * 1000
         if usuario.has_perm("sacramentos.view_partida"):
             contexto["estadisticas"] = registros_anadidos(usuario)
         return contexto

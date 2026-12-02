@@ -242,28 +242,29 @@ body {
   outline: none;
   cursor: help;
 }
-.retratos img {
+/* Dos retratos del mismo tamaño; rotan entre ocho cada pocos minutos (static/js/retratos.js). */
+.retrato-caja {
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  background: #ece8e1;
+}
+.retrato-caja + .retrato-caja {
+  border-top: 3px solid var(--dorado);
+}
+.retrato {
   display: block;
   width: 100%;
+  height: 100%;
   object-fit: cover;
+  transition: opacity 0.6s ease;
 }
-/* El afiche de San Alberto es la imagen principal; las otras dos van como miniaturas debajo. */
-.retrato-principal {
-  aspect-ratio: 399 / 433;
-  height: auto;
-  object-position: center top;
+.retrato.desvaneciendo {
+  opacity: 0;
 }
-.retratos-miniaturas {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  border-top: 3px solid var(--dorado);
-  background: #fff;
-}
-.retratos-miniaturas img {
-  height: auto; /* el atributo height de la imagen no debe imponer su alto original */
-  aspect-ratio: 1;
-  object-position: center 14%;
+@media (prefers-reduced-motion: reduce) {
+  .retrato {
+    transition: none;
+  }
 }
 .retratos:focus-visible {
   box-shadow: inset 0 0 0 3px var(--acento);

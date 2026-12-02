@@ -319,3 +319,25 @@ cómo validar. Faltaba la pieza central del flujo.
 - La ficha mostraba los padres solo desde las filas de participantes; ahora respalda con `nombre_padre/nombre_madre`.
 
 **Verificado:** 539 pruebas en verde (47 nuevas); `ruff` y `bandit` limpios.
+
+---
+
+## 02-12-2026 (noche) — Retratos de San Alberto: ocho imágenes, dos visibles y rotación cada 3 minutos
+
+**Pedido del titular:** quedarse con la idea de las dos imágenes de abajo y rotarlas entre ocho (las 6 nuevas más las 2 actuales),
+mostrando solo dos y cambiándolas al azar cada 3 minutos.
+
+**Qué se hizo**
+- Ocho retratos recortados a una proporción común (4:5) en `static/img/parroquia/retratos/` (WebP, 7–41 KB cada uno).
+  Se recortaron las franjas con textos o marcas de otros sitios (leyendas, marca de agua, logos). Se retiró el afiche grande.
+- El servidor sortea dos al cargar la página (sin JavaScript igual se ven dos); `static/js/retratos.js` las cambia cada 3 minutos
+  por otras dos distintas entre sí y de las que se ven, con precarga y desvanecido; respeta «reducir movimiento» y no cambia
+  con la pestaña en segundo plano. El popup con la reseña se mantiene.
+
+**Error evitado por las pruebas:** con el formato numérico chileno el intervalo se escribía `180.000` y el script lo leía como
+180 ms (cambios cinco veces por segundo). Se corrigió con `|unlocalize` y el script impone un mínimo de 30 s.
+
+**Verificado:** 546 pruebas; la rotación se comprobó en un navegador real (par inicial y par posterior distintos).
+
+**Derechos de las imágenes:** provienen de la web (estampas devocionales, una ilustración con el escudo del Carmelo, pinturas).
+No se verificó su autoría ni licencia, ni que cada una represente a San Alberto. Reemplazar por imágenes propias o con permiso antes de uso oficial.

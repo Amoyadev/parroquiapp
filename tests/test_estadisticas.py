@@ -98,17 +98,11 @@ def test_dispersar_fechas_solo_toca_demo_sin_texto_transcrito():
         assert Partida.objects.get(pk=p.pk).creado_en == antes[p.pk]
 
 
-def test_inicio_muestra_los_dos_retratos_y_la_resena_de_san_alberto(client):
+def test_inicio_muestra_dos_retratos_la_resena_y_la_lista_para_rotar(client):
     client.force_login(UsuarioFactory())
     html = client.get(reverse("inicio")).content.decode()
-    assert (
-        "san-alberto-trapani" in html
-        and "san-alberto-pintura" in html
-        and "san-alberto-carmelita" in html
-    )
-    assert html.index("san-alberto-trapani") < html.index(
-        "san-alberto-pintura"
-    )  # el afiche es el principal
+    assert html.count('class="retrato"') == 2 and 'data-rotar="180000"' in html
+    assert 'id="retratos-datos"' in html and "js/retratos" in html
     assert (
         'class="popup-santo" role="tooltip"' in html
         and 'aria-describedby="popup-san-alberto"' in html

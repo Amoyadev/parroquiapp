@@ -1,17 +1,15 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static l10n %}
 {% block titulo %}Inicio · Parroquiapp{% endblock %}
 {% block contenido %}
 <section class="card tarjeta-bienvenida mb-4" aria-labelledby="titulo-lectura">
   <div class="row g-0">
     <div class="col-md-3 col-xl-2 d-none d-md-block">
-      <div class="retratos" tabindex="0" aria-describedby="popup-san-alberto">
-        <img class="retrato-principal" src="{% static 'img/parroquia/san-alberto-trapani.webp' %}"
-             alt="San Alberto de Trapani, sacerdote. 7 de agosto" width="399" height="433">
-        <div class="retratos-miniaturas">
-          <img src="{% static 'img/parroquia/san-alberto-pintura.webp' %}" alt="San Alberto de Sicilia" width="526" height="831">
-          <img src="{% static 'img/parroquia/san-alberto-carmelita.webp' %}" alt="" width="347" height="526">
-        </div>
+      <div class="retratos" tabindex="0" role="group" aria-label="Imágenes de San Alberto de Sicilia"
+           aria-describedby="popup-san-alberto" data-rotar="{{ retratos_cada_ms|unlocalize }}">
+        {% for url in retratos_iniciales %}
+          <div class="retrato-caja"><img class="retrato" src="{{ url }}" alt="" width="400" height="500"></div>
+        {% endfor %}
         <div id="popup-san-alberto" class="popup-santo" role="tooltip">
           <p class="popup-santo-titulo">San Alberto de Sicilia</p>
           <p class="popup-santo-texto">
@@ -33,6 +31,8 @@
     </div>
   </div>
 </section>
+
+{{ retratos_todos|json_script:"retratos-datos" }}
 
 {% if pendientes_total %}
 <a class="aviso-validacion" href="{% url 'validar' %}">
@@ -89,3 +89,4 @@
   <p class="text-secondary">Su perfil administra cuentas y parroquias; no consulta datos sacramentales.</p>
 {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/retratos.js' %}"></script>{% endblock %}
